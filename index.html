@@ -1691,7 +1691,7 @@ const blobB64=b=>new Promise((res,rej)=>{const fr=new FileReader();fr.onerror=re
 async function gemCall(key,contents,json){
   const body={contents,generationConfig:Object.assign({temperature:.6,maxOutputTokens:2048,thinkingConfig:{thinkingBudget:0}},json?{responseMimeType:'application/json'}:{})};
   let r;try{r=await fetch('https:\/\/generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})}catch(e){const x=new Error('net');x.code='net';throw x}
-  if(!r.ok){const t=await r.text().catch(()=>'');const x=new Error(t.slice(0,300));x.code=r.status===429?'rate_limited':/API_KEY_INVALID|API key not valid|PERMISSION_DENIED|API_KEY/i.test(t)?'bad_key':'ai';throw x}
+  if(!r.ok){const t=await r.text().catch(()=>'');const x=new Error(t.slice(0,300));x.code=r.status===429?'rate_limited':r.status===401||/API_KEY_INVALID|API key not valid|PERMISSION_DENIED|API_KEY/i.test(t)?'bad_key':'ai';throw x}
   const j=await r.json();return (((j.candidates||[])[0]||{}).content||{parts:[]}).parts.map(p=>p.text||'').join('')}
 const jparse=t=>JSON.parse(String(t).replace(/^\s*```(json)?/,'').replace(/```\s*$/,'').trim());
 function gemAttach(key){ST.aiOwn=true;
@@ -1704,17 +1704,17 @@ function aiGuide(){const has=ST.aiOwn;sheet(has?'ИИ включён ✓':'Вк�
   <li><b>Открой Google AI Studio</b><span>Нажми кнопку ниже и войди в свой Google-аккаунт (тот же, что в YouTube/Gmail).</span><a class="gbtn lnk" href="https:\/\/aistudio.google.com/apikey" target="_blank" rel="noopener" style="margin-top:8px">Открыть Google AI Studio ↗</a></li>
   <li><b>Согласись с условиями</b><span>Если появится окно — поставь галочку и нажми <i>Continue</i> / <i>Продолжить</i>.</span></li>
   <li><b>Создай ключ</b><span>Нажми <i>Create API key</i> (Создать ключ API). Если спросят проект — выбери любой из списка или <i>Create project</i>.</span></li>
-  <li><b>Скопируй ключ</b><span>Рядом с ключом нажми <i>Copy</i>. Ключ длинный и начинается с <code>AIza</code>.</span></li>
+  <li><b>Скопируй ключ</b><span>Рядом с ключом нажми <i>Copy</i>. Ключ длинный и начинается с <code>AQ.</code> (у старых ключей — <code>AIza</code>).</span></li>
   <li><b>Вставь сюда</b><span>Вернись в MASSA, вставь ключ в поле и нажми «Проверить и включить».</span>
-   <input id="gkIn" placeholder="AIza…" autocomplete="off" autocapitalize="off" spellcheck="false" style="margin-top:8px"><button class="gbtn" id="gkGo" style="margin-top:8px">Проверить и включить</button><p class="hint" id="gkSt"></p></li></ol>
+   <input id="gkIn" placeholder="AQ.… или AIza…" autocomplete="off" autocapitalize="off" spellcheck="false" style="margin-top:8px"><button class="gbtn" id="gkGo" style="margin-top:8px">Проверить и включить</button><p class="hint" id="gkSt"></p></li></ol>
   ${has?'<button class="obtn" id="gkOff" style="width:100%">Отключить ИИ и удалить ключ</button>':''}
   <p class="hint">🔒 Ключ хранится только на этом телефоне и отправляется только в Google — нам он не виден. Бесплатно: обычно хватает на десятки запросов в день. На бесплатном тарифе Google может использовать запросы для улучшения своих моделей — не отправляй личные данные. Если приложение установлено на экран «Домой», ключ нужно вставить внутри него.</p>`)}
 async function gkSave(){const key=String($('gkIn').value||'').trim().replace(/\s+/g,'');const st=$('gkSt');
-  if(!/^AIza[0-9A-Za-z_\-]{20,}$/.test(key)){st.textContent='Это не похоже на ключ: он начинается с AIza и без пробелов. Скопируй ещё раз.';st.style.color='#e0846a';return}
+  if(!/^(AIza[0-9A-Za-z_\-]{20,}|AQ\.[0-9A-Za-z_\-.]{20,})$/.test(key)){st.textContent='Это не похоже на ключ: он начинается с AQ. или AIza и без пробелов. Скопируй ещё раз.';st.style.color='#e0846a';return}
   $('gkGo').disabled=true;st.style.color='';st.textContent='Проверяю ключ…';
   try{const t=await gemCall(key,[{role:'user',parts:[{text:'Ответь одним словом: готово'}]}],false);if(!t)throw new Error('empty');
     try{localStorage.setItem(GK,key)}catch(e){}gemAttach(key);$('sheet').hidden=true;celebrate('ИИ включён!','Тренер, фото еды и планы работают');render()}
-  catch(e){st.style.color='#e0846a';st.textContent=e.code==='bad_key'?'Google не принял ключ. Проверь, что скопировал его целиком, или создай новый.':e.code==='rate_limited'?'Ключ работает, но лимит на минуту исчерпан. Подожди минуту и нажми ещё раз.':e.code==='net'?'Нет связи с Google. Проверь интернет.':'Не получилось проверить ключ. Попробуй ещё раз через минуту.';$('gkGo').disabled=false}}
+  catch(e){st.style.color='#e0846a';st.textContent=e.code==='bad_key'?'Google не принял ключ. Проверь, что скопировал его целиком. Если не помогло — в AI Studio создай новый ключ в новом проекте (Create API key → Create project).':e.code==='rate_limited'?'Ключ работает, но лимит на минуту исчерпан. Подожди минуту и нажми ещё раз.':e.code==='net'?'Нет связи с Google. Проверь интернет.':'Не получилось проверить ключ. Попробуй ещё раз через минуту.';$('gkGo').disabled=false}}
 function aiErrText(e){const c=e&&e.code;return c==='bad_key'?'Ключ ИИ перестал работать — открой Профиль → ИИ и вставь новый.':c==='rate_limited'?'Слишком много запросов — подожди минуту.':c==='image_rejected'?'Это фото не подошло — попробуй другое.':c==='not_granted'?'Нужно разрешить приложению использовать Claude.':'ИИ сейчас недоступен. Попробуй ещё раз.'}
 
 /* ---------- coins & shop ---------- */
