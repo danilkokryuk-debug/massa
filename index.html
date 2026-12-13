@@ -1688,11 +1688,16 @@ function obMerge(data){let o={};try{o=JSON.parse(localStorage.getItem('massa_ob_
 const GK='massa_gkey';
 const gkGet=()=>{try{return localStorage.getItem(GK)||''}catch(e){return''}};
 const blobB64=b=>new Promise((res,rej)=>{const fr=new FileReader();fr.onerror=rej;fr.onload=()=>res(String(fr.result).split(',')[1]||'');fr.readAsDataURL(b)});
-async function gemCall(key,contents,json){
-  const body={contents,generationConfig:Object.assign({temperature:.6,maxOutputTokens:2048,thinkingConfig:{thinkingBudget:0}},json?{responseMimeType:'application/json'}:{})};
-  let r;try{r=await fetch('https:\/\/generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})}catch(e){const x=new Error('net');x.code='net';throw x}
-  if(!r.ok){const t=await r.text().catch(()=>'');const x=new Error(t.slice(0,300));x.code=r.status===429?'rate_limited':r.status===401||/API_KEY_INVALID|API key not valid|PERMISSION_DENIED|API_KEY/i.test(t)?'bad_key':'ai';throw x}
-  const j=await r.json();return (((j.candidates||[])[0]||{}).content||{parts:[]}).parts.map(p=>p.text||'').join('')}
+const GEM_MODELS=['gemini-flash-latest','gemini-flash-lite-latest'];
+async function gemOnce(model,key,contents,json){
+  const body={contents,generationConfig:Object.assign({temperature:.6,maxOutputTokens:4096},json?{responseMimeType:'application/json'}:{})};
+  let r;try{r=await fetch('https:\/\/generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})}catch(e){const x=new Error('net');x.code='net';throw x}
+  if(!r.ok){const t=await r.text().catch(()=>'');let msg='';try{msg=JSON.parse(t).error.message||''}catch(e){msg=t.slice(0,200)}const x=new Error(msg);x.status=r.status;
+    x.code=r.status===429?'rate_limited':(r.status===401||/API_KEY_INVALID|API key not valid|ACCESS_TOKEN_TYPE_UNSUPPORTED|invalid authentication/i.test(msg))?'bad_key':(r.status===404||(r.status===403&&/model|not available|access/i.test(msg)))?'model':'ai';throw x}
+  const j=await r.json();return (((j.candidates||[])[0]||{}).content||{parts:[]}).parts.filter(p=>!p.thought).map(p=>p.text||'').join('')}
+let gemModel=null;
+async function gemCall(key,contents,json){const list=gemModel?[gemModel,...GEM_MODELS.filter(m=>m!==gemModel)]:GEM_MODELS;let last;
+  for(const m of list){try{const t=await gemOnce(m,key,contents,json);gemModel=m;return t}catch(e){last=e;if(e.code!=='model'&&!(e.code==='rate_limited'&&m!==list[list.length-1]))throw e}}throw last}
 const jparse=t=>JSON.parse(String(t).replace(/^\s*```(json)?/,'').replace(/```\s*$/,'').trim());
 function gemAttach(key){ST.aiOwn=true;
   ST.ai=async(msgs,onText)=>{const t=await gemCall(key,(msgs||[]).slice(-20).map(m=>({role:m.role==='assistant'?'model':'user',parts:[{text:String(m.content).slice(0,8000)}]})),false);onText&&onText(t);return t};
@@ -1714,7 +1719,7 @@ async function gkSave(){const key=String($('gkIn').value||'').trim().replace(/\s
   $('gkGo').disabled=true;st.style.color='';st.textContent='Проверяю ключ…';
   try{const t=await gemCall(key,[{role:'user',parts:[{text:'Ответь одним словом: готово'}]}],false);if(!t)throw new Error('empty');
     try{localStorage.setItem(GK,key)}catch(e){}gemAttach(key);$('sheet').hidden=true;celebrate('ИИ включён!','Тренер, фото еды и планы работают');render()}
-  catch(e){st.style.color='#e0846a';st.textContent=e.code==='bad_key'?'Google не принял ключ. Проверь, что скопировал его целиком. Если не помогло — в AI Studio создай новый ключ в новом проекте (Create API key → Create project).':e.code==='rate_limited'?'Ключ работает, но лимит на минуту исчерпан. Подожди минуту и нажми ещё раз.':e.code==='net'?'Нет связи с Google. Проверь интернет.':'Не получилось проверить ключ. Попробуй ещё раз через минуту.';$('gkGo').disabled=false}}
+  catch(e){st.style.color='#e0846a';st.textContent=e.code==='bad_key'?'Google не принял ключ. Проверь, что скопировал его целиком. Если не помогло — в AI Studio создай новый ключ в новом проекте (Create API key → Create project).':e.code==='rate_limited'?'Ключ работает, но лимит на минуту исчерпан. Подожди минуту и нажми ещё раз.':e.code==='net'?'Нет связи с Google. Проверь интернет.':'Не получилось проверить ключ'+(e.status?' (ошибка '+e.status+(e.message?': '+String(e.message).slice(0,140):'')+')':'')+'. Попробуй ещё раз через минуту.';$('gkGo').disabled=false}}
 function aiErrText(e){const c=e&&e.code;return c==='bad_key'?'Ключ ИИ перестал работать — открой Профиль → ИИ и вставь новый.':c==='rate_limited'?'Слишком много запросов — подожди минуту.':c==='image_rejected'?'Это фото не подошло — попробуй другое.':c==='not_granted'?'Нужно разрешить приложению использовать Claude.':'ИИ сейчас недоступен. Попробуй ещё раз.'}
 
 /* ---------- coins & shop ---------- */
