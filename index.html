@@ -172,6 +172,7 @@ body.compact #v-today>.card:not(#cmpC),body.compact #v-today>.trn,body.compact #
 <div><div class="pt"><b>Белок, г</b><span><b class="num" id="pNow">0</b> / <span id="pGoal">0</span></span></div><div class="bar"><b id="pBar"></b></div></div>
 </div>
 <label class="scan" id="scanL" hidden><input type="file" id="scanIn" accept="image/*" capture="environment"><span class="si">📷</span><span><b>Сфоткать еду</b><small>ИИ посчитает калории и белок по фото</small></span></label>
+<button class="aihint" id="aiHint" data-aiguide="1" hidden>✨ <b>Включи ИИ бесплатно</b><small>калории по фото, сканер этикеток, тренер и планы — 2 минуты</small></button>
 <label class="scan" id="lblL" hidden><input type="file" id="lblIn" accept="image/*" capture="environment"><span class="si">🏷</span><span><b>Сканер этикетки</b><small>Сфоткай таблицу КБЖУ на упаковке — ИИ прочитает</small></span></label>
 <div class="foods" id="foods"></div>
 <div id="mealsB"></div>
@@ -477,10 +478,15 @@ body.compact #v-today>.card:not(#cmpC),body.compact #v-today>.trn,body.compact #
 .exres{display:grid;gap:6px;margin-top:8px;max-height:52vh;overflow:auto}.exres button{display:grid;grid-template-columns:40px minmax(0,1fr) 32px;gap:10px;align-items:center;min-height:52px;padding:6px 8px;border-radius:12px;border:1px solid var(--line);background:var(--bg);text-align:start;font-weight:700;font-size:15px}
 .exres button svg{width:40px;height:40px;border-radius:10px}.exres small{display:block;font-weight:400;font-size:12px;color:var(--mut)}.exres b{font:700 22px Oswald,sans-serif;color:var(--gold2);text-align:center}.exres button.in{opacity:.6}.exres button.in b{color:#2e9e57}
 #exMu{flex-wrap:nowrap;overflow-x:auto}#exMu button{flex:none}
+.aihint{display:block;width:100%;text-align:start;margin-top:12px;padding:12px 14px;border-radius:16px;border:1px dashed var(--gold);background:rgba(212,168,67,.08);font-size:15px}.aihint small{display:block;font-size:12px;color:var(--mut);margin-top:2px}
+.gk{padding-left:0;list-style:none;counter-reset:g;margin:0}.gk li{counter-increment:g;position:relative;padding:10px 0 10px 40px;border-top:1px solid var(--line)}.gk li:first-child{border-top:0}
+.gk li::before{content:counter(g);position:absolute;left:0;top:10px;width:28px;height:28px;border-radius:50%;background:var(--gold);color:#17140d;font:700 15px/28px Oswald,sans-serif;text-align:center}.gk b{display:block;font-size:15px}.gk span{display:block;font-size:14px;color:var(--mut);margin-top:2px}.gk code{color:var(--gold2)}
+.gk .lnk{display:flex;align-items:center;justify-content:center;text-decoration:none}
 .inst ol{margin:6px 0 0;padding-left:20px}.inst li{margin:4px 0}
 </style>
 <div class="meh"><div class="av" id="meAv">?</div><div><h2 style="margin:0" id="meNick"></h2><div class="hint" style="margin:0" id="meGoal"></div></div></div>
 <div class="card" id="petC"></div>
+<div class="card" id="aiMe" hidden></div>
 <div class="card"><h2>Достижения</h2><div class="mini"><button class="obtn" id="awcGo" style="flex:1">🎖 Коллекция наград</button><button class="obtn" id="yrGo" style="flex:1">📅 Итоги года</button></div></div>
 <div class="card"><h2>Мой план</h2><div class="kv" id="mePlan"></div><button class="obtn" id="meEdit" style="margin-top:12px;width:100%">Пройти опрос заново</button></div>
 <div class="card"><h2>Рейтинг</h2>
@@ -874,7 +880,7 @@ function renderToday(){const k=cur,d=day(k),n=need(k);renderQuests();renderStart
   $('kBar').style.background=P.goal==='cut'&&kc>PL.kcal?'#e0543a':'';
   $('fFrom').textContent='из еды: '+gd(k,'k')+' ккал, '+gd(k,'f')+' г белка';
   if(!$('foods').childElementCount)$('foods').innerHTML=FOODS.map((f,i)=>`<button data-i="${i}">${f[0]}<small>${f[2]} ккал · ${f[1]} г</small></button>`).join('');
-  $('scanL').hidden=!ST.aiImage;$('lblL').hidden=!ST.aiImage;$('mpRow').hidden=!ST.ai;$('mpOpen').hidden=!P.mealPlan;
+  $('scanL').hidden=!ST.aiImage;$('lblL').hidden=!ST.aiImage;$('aiHint').hidden=!!ST.ai||!ST.byok;$('mpRow').hidden=!ST.ai;$('mpOpen').hidden=!P.mealPlan;
   const ml=P.meals||[];$('mealsB').innerHTML=ml.length?'<div class="meals">'+ml.map((m,i)=>`<span><button data-m="${i}">${esc(m.n)}<small>${esc(m.k)} ккал · ${esc(m.p)} г</small></button><button class="x" data-mx="${i}" aria-label="Удалить блюдо">✕</button></span>`).join('')+'</div>':'';
   const wa=gd(k,'wa');$('waN').textContent=wa;$('waG').textContent=PL.water;
   $('water').innerHTML=Array.from({length:PL.water},(_,i)=>`<button aria-label="Стакан ${i+1}" data-i="${i}" class="${i<wa?'on':''}"></button>`).join('');
@@ -1230,7 +1236,7 @@ async function scanFood(file){if(!ST.aiImage)return;let url='';try{url=URL.creat
     if(!items.length){sheet('Еда не найдена',`${url?`<img class="scimg" src="${url}" alt="">`:''}<p>${esc(cm||'Попробуй сфоткать тарелку ближе и при хорошем свете.')}</p>`);return}
     sheet('Что на тарелке',`${url?`<img class="scimg" src="${url}" alt="">`:''}${sc?`<div class="fscore" style="--sc:${sc*10}%"><div class="fsn"><b>${sc}</b><small>/10</small></div><div><b>${sc>=9?'Идеально для цели':sc>=7?'Хорошая тарелка':sc>=5?'Нормально, но можно лучше':'Слабовато для цели'}</b><span>${esc(tip||'')}</span></div></div>`:''}<ul class="scl">${items.map((x,i)=>`<li><input type="checkbox" checked data-si="${i}" aria-label="Учитывать ${esc(x.n)}"><span>${esc(x.n)}<small>~${x.g} г</small></span><b>${x.k} ккал · ${x.p} г</b></li>`).join('')}</ul>
       ${cm?`<p class="hint">${esc(cm)}</p>`:''}<button class="gbtn" id="scanAdd" style="margin-top:12px">Добавить в ${cur===tk?'сегодня':dd(cur)}</button><p class="hint">Это оценка по фото — для точности сверяйся с этикеткой.</p>`)}
-  catch(e){const code=e&&e.code;sheet('Не получилось',`<p>${code==='rate_limited'?'Слишком много запросов — попробуй через минуту.':code==='image_rejected'?'Это фото не подошло — попробуй другое.':code==='not_granted'?'Нужно разрешить приложению использовать Claude.':'ИИ сейчас недоступен. Попробуй ещё раз.'}</p>`)}}
+  catch(e){sheet('Не получилось',`<p>${esc(aiErrText(e))}</p>`)}}
 function scanAdd(){if(!scanRes)return;const pick=[...document.querySelectorAll('[data-si]')].filter(x=>x.checked).map(x=>scanRes[+x.dataset.si]);if(!pick.length){$('sheet').hidden=true;return}
   const k=pick.reduce((a,x)=>a+x.k,0),p=pick.reduce((a,x)=>a+x.p,0);const b=before(),d=day(cur);d.f=(+d.f||0)+p;d.k=(+d.k||0)+k;(d.fl=d.fl||[]).push([p,k]);if(scanScore)d.fs=(d.fs||[]).concat(scanScore).slice(-20);scanScore=0;$('sheet').hidden=true;scanRes=null;toast('+'+k+' ккал · +'+p+' г белка');after(b,'day')}
 
@@ -1262,7 +1268,7 @@ ${ms?'Последние замеры: '+MEAS.filter(m=>ms[m[0]]).map(m=>m[1]+' 
 const AISYS=`Ты — ИИ-тренер в фитнес-приложении MASSA. Отвечай по-русски, коротко и по делу (до 8–10 строк), дружелюбно, на «ты». Используй данные пользователя ниже и давай конкретику: числа, продукты, упражнения с подходами и повторами. Не ставь диагнозов. Если пользователь пишет о боли, травме или здоровье — посоветуй обратиться к врачу и предложи безопасную альтернативу. Никогда не советуй стероиды, гормоны, препараты для похудения, голодание или экстремальные диеты. Не используй markdown-таблицы и заголовки; можно короткие списки через «•».`;
 function renderAi(){if(!$('aiQ').childElementCount)$('aiQ').innerHTML=AIQ.map(q=>`<button>${esc(q)}</button>`).join('');
   const has=!!ST.ai;$('aiF').hidden=!has;$('aiQ').hidden=!has;
-  if(!has){$('chat').innerHTML='<div class="msg a">ИИ-тренер работает в версии MASSA внутри Claude — открой основную ссылку приложения.</div>';return}
+  if(!has){$('chat').innerHTML=ST.byok?'<div class="msg a">ИИ-тренер пока выключен. Включить его можно бесплатно за 2 минуты — я покажу, как.</div><button class="gbtn" data-aiguide="1" style="margin-top:10px">✨ Включить ИИ-тренера</button>':'<div class="msg a">ИИ-тренер работает в версии MASSA внутри Claude — открой основную ссылку приложения.</div>';return}
   if(!CH.length){$('chat').innerHTML=`<div class="msg a">Привет, ${esc(P.nick)}! Я вижу твой план и прогресс. Спрашивай про еду, тренировки или почему вес стоит.</div>`;return}
   $('chat').innerHTML=CH.map(m=>`<div class="msg ${m.role==='user'?'u':'a'}">${esc(m.content)}</div>`).join('')}
 async function askAi(q){q=String(q||'').trim();if(!q||aiBusy||!ST.ai)return;aiBusy=true;$('aiGo').disabled=true;
@@ -1678,6 +1684,39 @@ function obDel(k){try{const o=JSON.parse(localStorage.getItem(OBK())||'{}');if(!
 function obMerge(data){let o={};try{o=JSON.parse(localStorage.getItem('massa_ob_'+uid)||'{}')}catch(e){}const l=Object.values(o).filter(x=>x&&x.kind&&x.obj);if(!l.length||!data||!data.P)return[];
   l.forEach(x=>{if(x.kind==='day'){(data.D=data.D||{})[x.id]=x.obj}else if(x.kind==='workout'){(data.G=data.G||{})[x.id]=x.obj}else if(x.kind==='profile')data.P=x.obj;else if(x.kind==='weight'||x.kind==='measure'){const a=x.kind==='weight'?'W':'MS';data[a]=(data[a]||[]).filter(r=>r.id!==x.id).concat([x.obj])}});return l}
 
+/* ---------- свой ключ Gemini (бесплатный ИИ для каждого пользователя) ---------- */
+const GK='massa_gkey';
+const gkGet=()=>{try{return localStorage.getItem(GK)||''}catch(e){return''}};
+const blobB64=b=>new Promise((res,rej)=>{const fr=new FileReader();fr.onerror=rej;fr.onload=()=>res(String(fr.result).split(',')[1]||'');fr.readAsDataURL(b)});
+async function gemCall(key,contents,json){
+  const body={contents,generationConfig:Object.assign({temperature:.6,maxOutputTokens:2048,thinkingConfig:{thinkingBudget:0}},json?{responseMimeType:'application/json'}:{})};
+  let r;try{r=await fetch('https:\/\/generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})}catch(e){const x=new Error('net');x.code='net';throw x}
+  if(!r.ok){const t=await r.text().catch(()=>'');const x=new Error(t.slice(0,300));x.code=r.status===429?'rate_limited':/API_KEY_INVALID|API key not valid|PERMISSION_DENIED|API_KEY/i.test(t)?'bad_key':'ai';throw x}
+  const j=await r.json();return (((j.candidates||[])[0]||{}).content||{parts:[]}).parts.map(p=>p.text||'').join('')}
+const jparse=t=>JSON.parse(String(t).replace(/^\s*```(json)?/,'').replace(/```\s*$/,'').trim());
+function gemAttach(key){ST.aiOwn=true;
+  ST.ai=async(msgs,onText)=>{const t=await gemCall(key,(msgs||[]).slice(-20).map(m=>({role:m.role==='assistant'?'model':'user',parts:[{text:String(m.content).slice(0,8000)}]})),false);onText&&onText(t);return t};
+  ST.aiJson=async p=>jparse(await gemCall(key,[{role:'user',parts:[{text:String(p).slice(0,12000)}]}],true));
+  ST.aiImage=async(blob,p)=>jparse(await gemCall(key,[{role:'user',parts:[{inline_data:{mime_type:'image/jpeg',data:await blobB64(blob)}},{text:String(p)}]}],true))}
+function gemDetach(){if(!ST.aiOwn)return;delete ST.ai;delete ST.aiJson;delete ST.aiImage;ST.aiOwn=false}
+function aiGuide(){const has=ST.aiOwn;sheet(has?'ИИ включён ✓':'Включить ИИ — бесплатно',`${has?'<p style="margin-top:0">ИИ работает на твоём личном ключе Google Gemini. Можно заменить ключ или отключить.</p>':'<p style="margin-top:0">ИИ считает калории по фото еды, читает этикетки, отвечает как личный тренер, составляет тренировки и план питания. Нужен бесплатный ключ от Google — это займёт 2 минуты.</p>'}
+  <ol class="gk">
+  <li><b>Открой Google AI Studio</b><span>Нажми кнопку ниже и войди в свой Google-аккаунт (тот же, что в YouTube/Gmail).</span><a class="gbtn lnk" href="https:\/\/aistudio.google.com/apikey" target="_blank" rel="noopener" style="margin-top:8px">Открыть Google AI Studio ↗</a></li>
+  <li><b>Согласись с условиями</b><span>Если появится окно — поставь галочку и нажми <i>Continue</i> / <i>Продолжить</i>.</span></li>
+  <li><b>Создай ключ</b><span>Нажми <i>Create API key</i> (Создать ключ API). Если спросят проект — выбери любой из списка или <i>Create project</i>.</span></li>
+  <li><b>Скопируй ключ</b><span>Рядом с ключом нажми <i>Copy</i>. Ключ длинный и начинается с <code>AIza</code>.</span></li>
+  <li><b>Вставь сюда</b><span>Вернись в MASSA, вставь ключ в поле и нажми «Проверить и включить».</span>
+   <input id="gkIn" placeholder="AIza…" autocomplete="off" autocapitalize="off" spellcheck="false" style="margin-top:8px"><button class="gbtn" id="gkGo" style="margin-top:8px">Проверить и включить</button><p class="hint" id="gkSt"></p></li></ol>
+  ${has?'<button class="obtn" id="gkOff" style="width:100%">Отключить ИИ и удалить ключ</button>':''}
+  <p class="hint">🔒 Ключ хранится только на этом телефоне и отправляется только в Google — нам он не виден. Бесплатно: обычно хватает на десятки запросов в день. На бесплатном тарифе Google может использовать запросы для улучшения своих моделей — не отправляй личные данные. Если приложение установлено на экран «Домой», ключ нужно вставить внутри него.</p>`)}
+async function gkSave(){const key=String($('gkIn').value||'').trim().replace(/\s+/g,'');const st=$('gkSt');
+  if(!/^AIza[0-9A-Za-z_\-]{20,}$/.test(key)){st.textContent='Это не похоже на ключ: он начинается с AIza и без пробелов. Скопируй ещё раз.';st.style.color='#e0846a';return}
+  $('gkGo').disabled=true;st.style.color='';st.textContent='Проверяю ключ…';
+  try{const t=await gemCall(key,[{role:'user',parts:[{text:'Ответь одним словом: готово'}]}],false);if(!t)throw new Error('empty');
+    try{localStorage.setItem(GK,key)}catch(e){}gemAttach(key);$('sheet').hidden=true;celebrate('ИИ включён!','Тренер, фото еды и планы работают');render()}
+  catch(e){st.style.color='#e0846a';st.textContent=e.code==='bad_key'?'Google не принял ключ. Проверь, что скопировал его целиком, или создай новый.':e.code==='rate_limited'?'Ключ работает, но лимит на минуту исчерпан. Подожди минуту и нажми ещё раз.':e.code==='net'?'Нет связи с Google. Проверь интернет.':'Не получилось проверить ключ. Попробуй ещё раз через минуту.';$('gkGo').disabled=false}}
+function aiErrText(e){const c=e&&e.code;return c==='bad_key'?'Ключ ИИ перестал работать — открой Профиль → ИИ и вставь новый.':c==='rate_limited'?'Слишком много запросов — подожди минуту.':c==='image_rejected'?'Это фото не подошло — попробуй другое.':c==='not_granted'?'Нужно разрешить приложению использовать Claude.':'ИИ сейчас недоступен. Попробуй ещё раз.'}
+
 /* ---------- coins & shop ---------- */
 const SHOP=[['f_gold','frame','Золотая рамка',50],['f_fire','frame','Огненная рамка',120],['f_ice','frame','Ледяная рамка',120],['f_dia','frame','Бриллиантовая рамка',250],['f_crown','frame','Королевская рамка',400],
  ['b_fire','badge','Значок 🔥',30],['b_bolt','badge','Значок ⚡',30],['b_muscle','badge','Значок 💪',60],['b_dia','badge','Значок 💎',150],['b_crown','badge','Значок 👑',300]];
@@ -1728,7 +1767,7 @@ function renderMe(){avatar($('meAv'),P.nick,me&&me.avatar);$('meNick').textConte
   $('mePlan').innerHTML=kv.map(([a,b])=>`<div><span>${a}</span><b>${esc(b)}</b></div>`).join('');$('mePub').checked=!!P.pub;
   $('aw').innerHTML=AW.map(([n,d,f])=>{const g=f();return `<div class="a${g?' got':''}"><svg viewBox="0 0 24 24" fill="none" stroke="${g?'var(--gold)':'currentColor'}" stroke-width="2"><circle cx="12" cy="9" r="6"/><path d="M8 14l-2 7 6-3 6 3-2-7"/></svg><b>${n}</b><span>${d}</span></div>`}).join('');
   const i=level(xpAll());$('lvls').innerHTML=LV.map((l,j)=>`<li class="${j===i?'cur':''}"><span>${j+1}. ${l[1]}</span><span>${l[0]} XP</span></li>`).join('');
-  renderShop();renderPet();$('showRec').checked=!!P.showRec;
+  renderShop();renderPet();$('aiMe').hidden=!ST.byok&&!ST.aiOwn;if(!$('aiMe').hidden)$('aiMe').innerHTML=`<div class="pt"><h2 style="margin:0">ИИ-помощник</h2><span class="${ST.ai?'coin':'hint'}" style="margin:0">${ST.ai?'включён ✓':'выключен'}</span></div><p class="hint">${ST.ai?(ST.aiOwn?'Работает на твоём бесплатном ключе Google Gemini.':'Работает через сервер приложения.'):'Калории по фото, сканер этикеток, тренер в чате, тренировка дня, план питания и разбор недели.'}</p><button class="${ST.ai?'obtn':'gbtn'}" data-aiguide="1" style="width:100%">${ST.ai?(ST.aiOwn?'Настроить ключ':'Подробнее'):'✨ Включить ИИ бесплатно'}</button>`;$('showRec').checked=!!P.showRec;
   $('meAcc').textContent=ST.accountText(me);$('sndOn').checked=P.snd!==false;$('fxOn').checked=P.fx!==false;$('bkLast').textContent=P.bk?new Date(P.bk).toLocaleString('ru'):'ещё не делал'}
 let gotAw=null;function checkAw(){const now=AW.filter(a=>a[2]()).map(a=>a[0]);if(gotAw)now.filter(n=>!gotAw.includes(n)).forEach(n=>{toast('Награда: '+n);snd('award');post('award','— награда «'+n+'»')});gotAw=now}
 function render(){if(!P)return;checkAw();renderTop();({today:renderToday,gym:renderGym,ai:renderAi,prog:renderProg,lb:renderLb,me:renderMe})[view]()}
@@ -1866,6 +1905,7 @@ $('stList').addEventListener('click',e=>{const b=e.target.closest('[data-str]');
 $('soreC').addEventListener('click',e=>{const b=e.target.closest('[data-so]');if(!b)return;const d=day(tk);d.so=Object.assign({},d.so||{});const v=((+d.so[b.dataset.so]||0)+1)%4;if(v)d.so[b.dataset.so]=v;else delete d.so[b.dataset.so];saveDay(tk);renderMuscles();soreWarn()});
 $('soreT').addEventListener('click',e=>{if(e.target.id==='soreStr'){gsub='st';showSub()}});
 document.addEventListener('click',e=>{const t=e.target,q=s=>t.closest(s);let b;
+  if(q('[data-aiguide]')){aiGuide();return}if(t.id==='gkGo'){gkSave();return}if(t.id==='gkOff'){try{localStorage.removeItem(GK)}catch(e){}gemDetach();$('sheet').hidden=true;toast('ИИ отключён');render();return}
   if(t.id==='fastBtn'){cur=tk;renderFast();$('fast').hidden=false;return}
   if(t.id==='fsX'){$('fast').hidden=true;render();return}
   if((b=q('[data-fs]'))){quickMark(b.dataset.fs);renderFast();return}
@@ -1946,7 +1986,7 @@ function shrink(file){return new Promise((res,rej)=>{const fr=new FileReader();f
   u.length<=mx?res(u):rej(new Error('too big'))};im.src=fr.result};fr.readAsDataURL(file)})}
 
 /* ---------- boot ---------- */
-function openApp(){PL=plan(P);applySkin();splash();micInit&&micInit();$('welcome').hidden=true;$('onb').hidden=true;$('app').hidden=false;setSync(ST.label||'Сохранено');show('today');
+function openApp(){if(!ST.ai&&ST.byok&&gkGet())gemAttach(gkGet());PL=plan(P);applySkin();splash();micInit&&micInit();$('welcome').hidden=true;$('onb').hidden=true;$('app').hidden=false;setSync(ST.label||'Сохранено');show('today');
   if(ST.shared&&!openApp.sub){openApp.sub=1;ST.boardSub(rows=>{board=rows.filter(r=>r&&r.id);if(view==='lb'||view==='prog')render()});
     if(ST.feedSub)ST.feedSub(rows=>{FEEDS=rows.filter(f=>f&&f.uid);const m=FEEDS.find(f=>f.uid===uid);if(m)myFeed=Object.assign({},m,{ev:[...(m.ev||[])]});if(view==='lb')renderFeed()});
     if(ST.duelSub)ST.duelSub(rows=>{DUELS=rows.filter(d=>d&&d.id);if(view==='lb')renderDuels()});
@@ -1992,7 +2032,7 @@ function massaLocalStore(K){
   const ERR={'email-in-use':'Эта почта уже зарегистрирована — просто войди','no-user':'Такого аккаунта нет — зарегистрируйся','wrong-password':'Неверный пароль','weak-password':'Пароль слишком простой, нужно от 6 символов','bad-email':'Проверь почту'};
   const errT=e=>{const m=String(e&&e.message||e);for(const k in ERR)if(m.includes(k))return ERR[k];return 'Не получилось: проверь интернет и попробуй ещё раз'};
   const tok=()=>{try{return localStorage.getItem(TK)}catch(e){return null}};
-  function store(t){return{shared:true,label:'Сохранено в аккаунте',photoMax:45000,
+  function store(t){return{byok:true,shared:true,label:'Сохранено в аккаунте',photoMax:45000,
     load:async()=>JSON.parse(await run('load',t)),
     set:(k,id,o)=>run('setDoc',t,k,String(id),JSON.stringify(o)),
     del:(k,id)=>run('delDoc',t,k,String(id)),
