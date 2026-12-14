@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru"><head><meta name="theme-color" content="#0b0a08"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="quick.json"><meta name="apple-mobile-web-app-title" content="MASSA ⚡"><script>window.MASSA_API="https:\/\/script.google.com\/macros\/s\/AKfycbxIpI9jVxDl0c4J_-iRWx8LYoYLsE7H-7ZyYPIgpMsfhBtoW6sD94Cu_455Eawcng\/exec"</script><script>window.MASSA_QUICK=true</script><script>window.addEventListener("error",function(e){try{var c=document.getElementById("__errs");if(!c){c=document.createElement("pre");c.id="__errs";c.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#7a1010;color:#fff;font:12px monospace;white-space:pre-wrap;margin:0;padding:8px;max-height:50vh;overflow:auto";(document.body||document.documentElement).appendChild(c)}c.textContent+="Ошибка: "+e.message+" (строка "+e.lineno+":"+e.colno+")\n"}catch(x){}});</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="ru"><head><meta name="theme-color" content="#0b0a08"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="quick.json"><meta name="apple-mobile-web-app-title" content="MASSA ⚡"><script>window.MASSA_API="https:\/\/script.google.com\/macros\/s\/AKfycbxIpI9jVxDl0c4J_-iRWx8LYoYLsE7H-7ZyYPIgpMsfhBtoW6sD94Cu_455Eawcng\/exec"</script><script>window.MASSA_QUICK=true</script><script>window.addEventListener("error",function(e){try{var c=document.getElementById("__errs");if(!c){c=document.createElement("pre");c.id="__errs";c.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#7a1010;color:#fff;font:12px monospace;white-space:pre-wrap;margin:0;padding:8px;max-height:50vh;overflow:auto";(document.body||document.documentElement).appendChild(c)}c.textContent+="Ошибка: "+e.message+" (строка "+e.lineno+":"+e.colno+")\n"}catch(x){}});</script><script>window.addEventListener("error",function(e){try{var c=document.getElementById("__errs");if(!c){c=document.createElement("pre");c.id="__errs";c.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#7a1010;color:#fff;font:12px monospace;white-space:pre-wrap;margin:0;padding:8px;max-height:50vh;overflow:auto";(document.body||document.documentElement).appendChild(c)}c.textContent+="Ошибка: "+e.message+" (строка "+e.lineno+":"+e.colno+")\n"}catch(x){}});</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>MASSA ⚡ быстро</title>
 
 <script>window.MASSA_EMBEDS=true</script>
@@ -369,6 +369,7 @@ body.compact #v-today>.card:not(#cmpC),body.compact #v-today>.trn,body.compact #
 <svg id="mcChart" aria-label="График за месяц"></svg><p class="hint" id="mcNote"></p>
 <h3 style="margin:14px 0 6px;font-size:16px">Этот месяц vs прошлый</h3><table class="rec" id="mcCmp"></table></div>
 <div class="card" id="jrnC"></div>
+<div class="card" id="b3C"><h2>3D-тело</h2><p class="hint">Твоя 3D-модель по росту, весу и замерам (а с ИИ — ещё и по фото). Смотри, как менялось тело, каким оно будет при другом весе, и вставай рядом с легендами бодибилдинга в одной позе.</p><button class="gbtn" id="b3Open">🧍 Открыть 3D-модель</button></div>
 <div class="card"><h2>Ты vs ты месяц назад</h2><div id="vsMe"></div></div>
 <div class="card"><h2>Статистика</h2><div class="stats" id="stats"></div></div>
 <div class="card"><div class="calh"><button id="calP" aria-label="Предыдущий месяц">‹</button><h2 style="margin:0" id="calT"></h2><button id="calN" aria-label="Следующий месяц">›</button></div>
@@ -494,6 +495,14 @@ body.compact #v-today>.card:not(#cmpC),body.compact #v-today>.trn,body.compact #
 .fast.quick .qbig{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}.qbig div{background:rgba(255,255,255,.05);border-radius:20px;padding:12px;text-align:center;position:relative;overflow:hidden}.qbig span{display:block;font-size:14px;color:#cfc4a6}.qbig b{font:700 44px/1.1 Oswald,sans-serif;color:var(--g1)}.qbig small{display:block;color:#cfc4a6;font-size:13px}.qbig i{position:absolute;left:0;bottom:0;height:5px;width:var(--p);background:var(--gold)}
 .fast.quick .fsg{flex:none;margin-top:12px}.qadd{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.qadd button{min-height:60px;border-radius:16px;border:1px solid #3a341f;background:rgba(255,255,255,.04);color:#f3ecd9;font-weight:800;font-size:15px}
 .jrl{list-style:none;padding:0;margin:8px 0 0}.jrl li{display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.jrl li:first-child{border-top:0}.jrl li>span{font-size:22px;text-align:center}.jrl b{display:block;font-size:15px}.jrl small{font-size:12px;color:var(--mut)}
+.b3d{position:fixed;left:0;right:0;top:var(--vt,0px);bottom:var(--vb,0px);z-index:15;background:radial-gradient(120% 70% at 50% 10%,#3a2f14,#0b0a08 70%);color:#f3ecd9;display:flex;flex-direction:column}.b3d[hidden]{display:none!important}
+.b3h{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 12px 6px}.b3h b{flex:1;font-size:18px;color:var(--gold)}.b3h button{background:rgba(255,255,255,.08);border:0;border-radius:50%;width:38px;height:38px;font-size:18px}
+.b3v{position:relative;flex:0 0 46%;min-height:220px}#b3Cv{width:100%;height:100%;display:block;touch-action:none}.b3s{position:absolute;left:12px;right:12px;bottom:10px;text-align:center;background:rgba(0,0,0,.55);border-radius:12px;padding:8px;font-size:14px}
+.b3b{flex:1;overflow:auto;padding:6px 12px calc(env(safe-area-inset-bottom) + 16px);display:flex;flex-direction:column;gap:10px}.b3b .chipsr{flex-wrap:nowrap;overflow-x:auto}.b3b .chipsr button{white-space:nowrap;flex:0 0 auto}
+.b3b .seg{display:flex;gap:4px;background:rgba(255,255,255,.06);border-radius:12px;padding:4px}.b3b .seg button{flex:1;border:0;background:none;border-radius:9px;padding:9px 4px;font-size:14px}.b3b .seg button.on{background:var(--gold);color:#1a1405;font-weight:700}
+.b3l{display:block;font-size:14px}.b3l input{width:100%;accent-color:var(--gold);margin-top:6px}.b3me{margin:0;font-size:14px;line-height:1.5}.b3m{width:100%;font-size:13px;margin:6px 0;text-align:center}.b3m td,.b3m th{padding:3px 2px}.b3m td:first-child{text-align:left}
+.b3leg{background:rgba(255,255,255,.05);border:1px solid rgba(212,165,55,.35);border-radius:14px;padding:12px}.b3leg h3{margin:0 0 2px;color:var(--gold)}.b3leg p{margin:6px 0;font-size:14px;line-height:1.45}.b3t{opacity:.75;font-size:13px!important}.b3w{display:block;text-align:center;text-decoration:none;margin-top:8px}
+.b3ai{background:rgba(255,255,255,.04);border-radius:14px;padding:10px}.b3ai .row2{display:flex;gap:6px;margin:8px 0 4px}.b3ai .row2 button{flex:1;font-size:13px}.b3ai .lnk{background:none;border:0;opacity:.6;font-size:13px;text-decoration:underline;padding:4px 0}
 .story{position:fixed;left:0;right:0;top:var(--vt,0px);bottom:var(--vb,0px);z-index:14;background:radial-gradient(120% 80% at 50% 0%,#3a2f14,#0b0a08 65%);color:#f3ecd9;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden}.story[hidden]{display:none!important}
 .stb{position:absolute;top:calc(10px + env(safe-area-inset-top));left:10px;right:10px;display:flex;gap:4px;z-index:3}.stb span{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.25);overflow:hidden}.stb i{display:block;height:100%;width:0;background:var(--gold)}
 .stx{position:absolute;top:calc(22px + env(safe-area-inset-top));right:12px;z-index:4;min-width:44px;min-height:44px;border:0;background:none;color:#fff;font-size:22px}
@@ -601,6 +610,15 @@ body:has(#rest:not([hidden])) .toast{bottom:calc(146px + var(--vb,0px) + env(saf
 <div class="ti p" id="ti" hidden role="timer" aria-live="assertive"></div>
 <div class="live" id="live" hidden role="dialog" aria-modal="true" aria-label="Тренировка с тренером"></div>
 <div class="live fast" id="fast" hidden role="dialog" aria-modal="true" aria-label="Быстрые отметки"></div>
+<div class="b3d" id="b3d" hidden role="dialog" aria-modal="true" aria-label="3D-тело">
+<div class="b3h"><b>3D-тело</b><button id="b3Spin" aria-label="Вращение">⟳</button><button id="b3X" aria-label="Закрыть">✕</button></div>
+<div class="b3v"><canvas id="b3Cv" aria-label="3D-модель тела. Проведи пальцем, чтобы повернуть"></canvas><div class="b3s" id="b3St" hidden></div></div>
+<div class="b3b"><div class="chipsr" id="b3Ps"><button data-b3p="relax">Стойка</button><button data-b3p="dbf">Бицепс спереди</button><button data-b3p="dbb">Бицепс сзади</button><button data-b3p="lat">Широчайшие</button><button data-b3p="side">Грудь сбоку</button><button data-b3p="crab">Крабик</button><button data-b3p="abs">Пресс и ноги</button></div>
+<div class="seg" id="b3Md"><button data-b3m="time">Динамика</button><button data-b3m="if">А если…</button><button data-b3m="leg">Рядом с легендой</button></div>
+<div id="b3Pan"></div><p id="b3Me" class="b3me"></p><div id="b3Leg" class="b3leg" hidden></div>
+<div id="b3Ai" class="b3ai"><b>📸 Уточнить модель по фото</b><div class="row2"><button class="gbtn" id="b3Last">Последнее фото прогресса</button><button class="gbtn" id="b3Pick">Выбрать фото</button></div><button class="lnk" id="b3Reset">Сбросить к расчёту</button></div>
+<p id="b3AiH" class="hint">Включи ИИ-тренера в профиле — тогда модель подстроится под твоё фото.</p>
+<p id="b3Src" class="hint"></p><input type="file" id="b3File" accept="image/*" hidden></div></div>
 <div class="story" id="story" hidden role="dialog" aria-modal="true" aria-label="Мой путь"></div>
 <div class="rest" id="rest" hidden role="timer" aria-live="polite"><span class="num" id="restT">1:30</span><div class="rl"><span id="restL">Отдых</span><div class="rb"><b id="restB"></b></div></div><button id="restM" aria-label="Минус 15 секунд">−15</button><button id="restP" aria-label="Плюс 15 секунд">+15</button><button id="restX" aria-label="Остановить таймер">✕</button></div>
 </div>
@@ -690,7 +708,7 @@ const dd=k=>{const d=fromKey(k);return d.getDate()+' '+M[d.getMonth()]};
 const r1=v=>Math.round(v*10)/10;
 let ST=null,me=null,uid=null;
 let P=null,D={},W=[],G={},PH=[],MS=[];
-const MEAS=[['chest','Грудь'],['waist','Талия'],['arm','Бицепс'],['hips','Бёдра'],['thigh','Бедро'],['neck','Шея']];let msK='chest';
+const MEAS=[['chest','Грудь'],['waist','Талия'],['arm','Бицепс'],['hips','Бёдра'],['thigh','Бедро'],['calf','Икра'],['neck','Шея']];let msK='chest';
 let cur=tk,view='today',calM=new Date(today.getFullYear(),today.getMonth(),1);
 let DUELS=[],board=[],lbSort='xp',lbScope='all',groupNames={},sel=[],FEEDS=[],LIKES=[],myFeed=null,myLikes=null;
 
@@ -2154,6 +2172,177 @@ async function start(store,who){ST=store;me=who||{};uid=me.uid;$('wLoading').hid
     if(m&&m.P){apply(m);openApp();save('profile','main',P,true);for(const k in D)save('day',k,D[k]);W.forEach(r=>save('weight',r.id,r));for(const k in G)save('workout',k,G[k]);toast('Восстановил данные с устройства');return}}
   const obl=obMerge(data);apply(data);mirror();$('wLoading').hidden=true;if(P)openApp();else startOnb();
   if(obl.length){obl.forEach(x=>{try{Promise.resolve(ST.set(x.kind,x.id,x.obj)).then(()=>obDel(x.kind+'|'+x.id)).catch(()=>{})}catch(e){}});toast('Досохранил то, что ты отметил без интернета')}}
+/* ===== 3D-тело ===== */
+const LEG=[
+ {id:'arnold',ms:{arm:56,chest:145,waist:86,thigh:72,calf:51},n:'Арнольд Шварценеггер',h:188,w:107,bf:.05,o:'Австрия · 1947',t:'7× Мистер Олимпия (1970–1975, 1980)',b:'Начал тренироваться в 15 лет в Австрии. В 23 года стал самым молодым Мистером Олимпия в истории. Потом — звезда кино («Терминатор», «Коммандо») и губернатор Калифорнии (2003–2011). Его именем назван турнир Arnold Classic.'},
+ {id:'ronnie',ms:{arm:61,chest:150,waist:97,thigh:91,calf:56},n:'Ронни Колман',h:180,w:132,bf:.05,o:'США · 1964',t:'8× Мистер Олимпия (1998–2005)',b:'Работал полицейским в Техасе и получил бесплатный абонемент в зал в обмен на выступление на «Мистер Техас» — и выиграл. Делит рекорд по числу титулов Олимпии с Ли Хейни. Знаменит фразой «Yeah buddy! Light weight, baby!» и рабочими весами в сотни килограммов.'},
+ {id:'jay',ms:{arm:58,chest:142,waist:86,thigh:81,calf:51},n:'Джей Катлер',h:176,w:120,bf:.05,o:'США · 1973',t:'4× Мистер Олимпия (2006, 2007, 2009, 2010)',b:'С 11 лет работал в семейной строительной фирме. Четыре раза был вторым после Ронни Колмана, а в 2006 году всё-таки победил его. Потерял титул в 2008-м и вернул его в 2009-м — так удавалось немногим.'},
+ {id:'phil',ms:{arm:58,chest:137,waist:81,thigh:76,calf:51},n:'Фил Хит',h:175,w:109,bf:.05,o:'США · 1979',t:'7× Мистер Олимпия (2011–2017)',b:'Играл в баскетбол за Денверский университет, в бодибилдинг пришёл уже взрослым. Прозвище «The Gift» — «Дар» — за генетику и форму мышц. По числу титулов Олимпии сравнялся с Арнольдом.'},
+ {id:'dorian',ms:{arm:56,chest:142,waist:86,thigh:76,calf:51},n:'Дориан Йейтс',h:179,w:117,bf:.05,o:'Англия · 1962',t:'6× Мистер Олимпия (1992–1997)',b:'Британец по прозвищу «Тень»: появлялся на турнирах неожиданно и забирал титулы. Тренировался коротко, но до отказа (метод HIT). Книга рекордов Гиннесса называет его самым тяжёлым чемпионом Олимпии на момент победы в 1993 году.'},
+ {id:'kevin',ms:{arm:56,chest:137,waist:81,thigh:74,calf:51},n:'Кевин Леврон',h:180,w:111,bf:.06,o:'США · 1964',t:'2× Arnold Classic (1994, 1996), много раз 2-й на Олимпии',b:'Прозвище «Maryland Muscle Machine». Ни разу не выиграл Олимпию, хотя не раз был вторым, — поэтому его зовут «некоронованным королём». Ещё он музыкант, а в 2015 году запустил линию спортпита Kevin Levrone Signature Series — к ней относится и гейнер Anabolic Mass.'},
+ {id:'cbum',ms:{arm:53,chest:132,waist:76,thigh:74,calf:48},n:'Крис Бамстед',h:185,w:102,bf:.05,o:'Канада · 1995',t:'6× Олимпия в Classic Physique (2019–2024)',b:'Самый известный бодибилдер нового поколения и звезда соцсетей. Выступал в категории Classic Physique, где ценят пропорции «золотой эры». Шесть побед на Олимпии подряд — рекорд категории, после чего в 2024 году ушёл со сцены.'},
+ {id:'zane',ms:{arm:44,chest:122,waist:74,thigh:64,calf:41},n:'Фрэнк Зейн',h:175,w:86,bf:.05,o:'США · 1942',t:'3× Мистер Олимпия (1977–1979)',b:'Бывший учитель. Доказал, что побеждать можно не размером, а пропорциями: узкая талия и идеальная симметрия. Один из немногих, кто обыграл Арнольда, — на «Мистер Вселенная» 1968 года.'},
+ {id:'lou',ms:{arm:58,chest:150,waist:86,thigh:74,calf:51},n:'Лу Ферриньо',h:196,w:130,bf:.07,o:'США · 1951',t:'2× Мистер Вселенная',b:'С детства плохо слышал, и над ним смеялись — он ушёл в зал, вдохновившись комиксами о Халке. Позже сам сыграл Халка в сериале «Невероятный Халк» (1977–1982) без компьютерной графики. Снимался с Арнольдом в фильме «Качая железо».'}];
+const POSES=[
+ {id:'relax',n:'Стойка',a:{sz:.12,sx:0,ez:0,ex:-.25,hz:.05,hx:0,kx:0}},
+ {id:'dbf',n:'Бицепс спереди',a:{sz:1.5,sx:-.2,ez:1.85,ex:0,hz:.12,hx:0,kx:0},flex:1.12,lat:1.05},
+ {id:'dbb',n:'Бицепс сзади',a:{sz:1.5,sx:.15,ez:1.85,ex:0,hz:.12,hx:0,kx:0},flex:1.12,lat:1.08,turn:Math.PI},
+ {id:'lat',n:'Широчайшие',a:{sz:.8,sx:0,ez:-2.05,ex:0,hz:.1,hx:0,kx:0},lat:1.18},
+ {id:'side',n:'Грудь сбоку',R:{sz:.15,sx:-.55,ez:-.3,ex:-1.5,hz:-.05,hx:-.1,kx:.35},L:{sz:-.35,sx:-.8,ez:-.6,ex:-1.3,hz:.06,hx:.05,kx:0},flex:1.08,turn:-.9},
+ {id:'crab',n:'Крабик',a:{sz:.5,sx:-.45,ez:-.9,ex:-1.2,hz:.15,hx:0,kx:.15},flex:1.15,lat:1.08},
+ {id:'abs',n:'Пресс и ноги',R:{sz:2.7,sx:.15,ez:1.9,ex:.4,hz:.03,hx:-.3,kx:.1},L:{sz:2.7,sx:.15,ez:1.9,ex:.4,hz:.03,hx:0,kx:0}}];
+let B3=null;
+function b3Three(){if(window.THREE)return Promise.resolve();return new Promise((res,rej)=>{const s=document.createElement('script');s.src='https:\/\/cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+const b3cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+function b3Base(){const H=(+P.h||175)/100,Wn=+lastW()||70,male=P.sex!=='f';let bf,src='формула по росту и весу';
+  if(P.b3&&+P.b3.bf){bf=P.b3.bf/100;src='ИИ по фото'}else{const bmi=Wn/(H*H);bf=(1.2*bmi+.23*(+P.age||20)-10.8*(male?1:0)-5.4)/100}
+  return{H,Wn,bf:b3cl(bf,.05,.45),male,src}}
+function b3Prm(w,base){const FFMn=base.Wn*(1-base.bf),dw=w-base.Wn;let FFM=FFMn+dw*(dw>0?.45:.3);FFM=b3cl(FFM,w*.55,w*.95);const bf=1-FFM/w;
+  return{H:base.H,w,bf,ffm:FFM,ffmi:FFM/(base.H*base.H),male:base.male}}
+function b3Leg(L){const H=L.h/100,ffm=L.w*(1-L.bf);return{H,w:L.w,bf:L.bf,ffm,ffmi:ffm/(H*H),male:true}}
+function b3Ms(t){if(!MS.length)return null;let best=null;for(const m of MS){if(!best||Math.abs(m.t-t)<Math.abs(best.t-t))best=m}return best}
+/* --- анатомическая модель (MakeHuman CC0): морфинг, подгонка под замеры и вес, скелет --- */
+let BD=null;const B3MAP={chest:'bust-circ',waist:'waist-circ',arm:'upperarm-circ',hips:'hips-circ',thigh:'thigh-circ',neck:'neck-circ',calf:'calf-circ'};
+function b3Url(){return /github\.io$/.test(location.hostname)||typeof claude!=='undefined'?'body.bin':'https:\/\/danilkokryuk-debug.github.io/massa/body.bin'}
+async function b3Data(){if(BD)return BD;if(typeof DecompressionStream==='undefined')throw new Error('old');
+  const r=await fetch(b3Url());if(!r.ok)throw new Error('http '+r.status);let ab=await r.arrayBuffer();const u8=new Uint8Array(ab,0,2);if(u8[0]===0x1f&&u8[1]===0x8b)ab=await new Response(new Blob([ab]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  const hl=new DataView(ab).getUint32(0,true),hd=JSON.parse(new TextDecoder().decode(new Uint8Array(ab,4,hl)));let off=4+hl;const bufs=[];
+  for(const sz of hd.sizes){bufs.push(ab.slice(off,off+sz));off+=sz+((4-sz%4)%4)}
+  const T={};for(const e of hd.targets){e.D=new Int16Array(bufs[e.d]);e.J=new Float32Array(bufs[e.j]);if(!e.dense)e.I=new Uint16Array(bufs[e.i]);T[e.name]=e}
+  BD={n:hd.n,pos:new Float32Array(bufs[hd.pos]),idx:new Uint16Array(bufs[hd.idx]),si:new Uint8Array(bufs[hd.si]),sw:new Uint8Array(bufs[hd.sw]),j0:new Float32Array(bufs[hd.j0]),bones:hd.bones,par:hd.par,loops:hd.loops,T};
+  const nb=b3Shape('M',.5,.5,{});BD.dens=72/(b3Vol(nb.o)*Math.pow(1.75/b3Hdm(nb.o),3));return BD}
+function b3Add(o,J,name,w){const e=BD.T[name];if(!e||!w)return;const sc=e.s*w,D=e.D;
+  if(e.dense){for(let i=0;i<D.length;i++)o[i]+=D[i]*sc}else{const I=e.I;for(let k=0;k<e.k;k++){const v=I[k]*3,q=k*3;o[v]+=D[q]*sc;o[v+1]+=D[q+1]*sc;o[v+2]+=D[q+2]*sc}}
+  if(J)for(let i=0;i<J.length;i++)J[i]+=e.J[i]*w}
+function b3W3(v){return v<.5?{min:(.5-v)*2,ave:1-(.5-v)*2,max:0}:{min:0,ave:1-(v-.5)*2,max:(v-.5)*2}}
+function b3Shape(sx,mu,we,ex){const o=new Float32Array(BD.pos),J=new Float32Array(BD.j0);b3Add(o,J,'E'+sx,1);const a=b3W3(mu),b=b3W3(we);
+  for(const i in a)for(const j in b)b3Add(o,J,'U'+sx+'_'+i+'_'+j,a[i]*b[j]);
+  for(const k in ex){const v=ex[k];if(v)b3Add(o,J,k+(v>0?'_incr':'_decr'),Math.abs(v))}return{o,J}}
+function b3Hdm(o){let lo=1e9,hi=-1e9;for(let i=1;i<o.length;i+=3){if(o[i]<lo)lo=o[i];if(o[i]>hi)hi=o[i]}return hi-lo}
+function b3Vol(o){const x=BD.idx;let v=0;for(let t=0;t<x.length;t+=3){const a=x[t]*3,b=x[t+1]*3,c=x[t+2]*3;
+  v+=o[a]*(o[b+1]*o[c+2]-o[b+2]*o[c+1])-o[a+1]*(o[b]*o[c+2]-o[b+2]*o[c])+o[a+2]*(o[b]*o[c+1]-o[b+1]*o[c])}return Math.abs(v)/6}
+function b3Loop2(o,m,tn,w){const L=BD.loops[m],e=tn?BD.T[tn]:null;let map=null;
+  if(e&&!e.dense){map=new Map();for(let k=0;k<e.k;k++)map.set(e.I[k],k)}
+  const P=i=>{const p=[o[i*3],o[i*3+1],o[i*3+2]];if(e){const k=e.dense?i:map.get(i);if(k!==undefined)for(let c=0;c<3;c++)p[c]+=e.D[k*3+c]*e.s*w}return p};
+  let s=0,pr=P(L[0]);for(let i=1;i<L.length;i++){const q=P(L[i]);s+=Math.hypot(q[0]-pr[0],q[1]-pr[1],q[2]-pr[2]);pr=q}return s}
+/* spec: {sx,H(м),w(кг),bf,ms:{chest,...см},ex:{}} → тело, подогнанное под рост, обхваты и вес */
+const B3LEV={arm:['a_upperarm-muscle','m_upperarm-circ'],chest:['t_muscle-pectoral','m_bust-circ','t_muscle-dorsi','m_underbust-circ'],thigh:['a_upperleg-muscle','m_thigh-circ'],calf:['a_lowerleg-muscle','m_calf-circ'],waist:['m_waist-circ'],neck:['m_neck-circ'],hips:['m_hips-circ']};
+function b3Fit(spec){const key=JSON.stringify(spec);BD.cache=BD.cache||new Map();if(BD.cache.has(key))return BD.cache.get(key);
+  const ffmi=spec.w*(1-spec.bf)/(spec.H*spec.H),mu=b3cl(.5+(ffmi-19)/12,.1,1.5),ms=spec.ms||{};
+  const build=we=>{const ex=Object.assign({},spec.ex||{}),r=b3Shape(spec.sx,mu,we,ex),f=spec.H/b3Hdm(r.o);
+    for(let it=0;it<3;it++)for(const k of['waist','hips','chest','arm','thigh','calf','neck']){const D=+ms[k];if(!D)continue;const m=B3MAP[k],want=k==='arm'?D*.93:D;
+      const c=b3Loop2(r.o,m)*f*100;if(Math.abs(want-c)<.3)continue;const up=want>c;
+      const lvs=B3LEV[k].filter(lv=>{const cur=ex[lv]||0;return up?cur<2.1:cur>-2.1});if(!lvs.length)continue;
+      const c0=b3Loop2(r.o,m)*f*100;let d=0;for(const lv of lvs)d+=b3Loop2(r.o,m,lv+(up?'_incr':'_decr'),1)*f*100-c0;if(Math.abs(d)<1e-3||(d>0)!==up)continue;
+      let v=(want-c0)/d;for(const lv of lvs){const cur=ex[lv]||0;v=Math.min(v,up?2.1-cur:2.1+cur)}v=Math.max(0,v);
+      for(const lv of lvs){b3Add(r.o,r.J,lv+(up?'_incr':'_decr'),v);ex[lv]=(ex[lv]||0)+(up?v:-v)}}
+    r.f=f;r.kg=b3Vol(r.o)*Math.pow(f,3)*BD.dens;r.ex=ex;r.mu=mu;r.we=we;return r};
+  let lo=-.8,hi=3.2,best=null;for(let i=0;i<10;i++){const we=(lo+hi)/2,r=build(we);best=r;if(r.kg<spec.w)lo=we;else hi=we}
+  best.circ={};for(const k in B3MAP)best.circ[k]=b3Loop2(best.o,B3MAP[k])*best.f*100*(k==='arm'?1/.93:1);
+  if(BD.cache.size>40)BD.cache.clear();BD.cache.set(key,best);return best}
+function b3Mat(base,rim){const m=new THREE.MeshStandardMaterial({color:base,metalness:.15,roughness:.38,transparent:true,opacity:.55,skinning:true,side:THREE.FrontSide});
+  m.onBeforeCompile=sh=>{sh.uniforms.rimC={value:new THREE.Color(rim)};sh.fragmentShader='uniform vec3 rimC;\n'+sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\nfloat fr=pow(1.0-abs(dot(normal,normalize(vViewPosition))),2.2);totalEmissiveRadiance+=rimC*fr*1.25;')};return m}
+function b3Mesh(r,base,rim){const T=THREE,n=BD.n,g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(r.o,3));g.setIndex(new T.BufferAttribute(BD.idx,1));g.computeVertexNormals();
+  const si=new Uint16Array(n*4),sw=new Float32Array(n*4);for(let i=0;i<n*4;i++){si[i]=BD.si[i];sw[i]=BD.sw[i]/255}
+  g.setAttribute('skinIndex',new T.BufferAttribute(si,4));g.setAttribute('skinWeight',new T.BufferAttribute(sw,4));
+  const mesh=new T.SkinnedMesh(g,b3Mat(base,rim)),bones=[],B={};
+  BD.bones.forEach((nm,i)=>{const b=new T.Bone();b.name=nm;const p=BD.par[i];if(p<0)b.position.set(r.J[0],r.J[1],r.J[2]);else b.position.set(r.J[i*3]-r.J[p*3],r.J[i*3+1]-r.J[p*3+1],r.J[i*3+2]-r.J[p*3+2]);bones.push(b);B[nm]=b;if(p>=0)bones[p].add(b)});
+  mesh.add(bones[0]);mesh.updateMatrixWorld(true);mesh.bind(new T.Skeleton(bones));
+  let ymin=1e9;for(let i=1;i<r.o.length;i+=3)ymin=Math.min(ymin,r.o[i]);
+  const root=new T.Group(),body=new T.Group();root.add(body);body.add(mesh);body.scale.setScalar(r.f);body.position.y=-ymin*r.f;
+  const jp=nm=>{const i=BD.bones.indexOf(nm);return new T.Vector3(r.J[i*3],r.J[i*3+1],r.J[i*3+2])},d0={};
+  for(const s of['L','R']){d0['ua'+s]=jp('lowerarm01.'+s).sub(jp('upperarm01.'+s)).normalize();d0['fa'+s]=jp('wrist.'+s).sub(jp('lowerarm01.'+s)).normalize();
+    d0['th'+s]=jp('lowerleg01.'+s).sub(jp('upperleg01.'+s)).normalize();d0['sh'+s]=jp('foot.'+s).sub(jp('lowerleg01.'+s)).normalize()}
+  root.userData={B,d0,body};return root}
+const b3Q=(x,z)=>new THREE.Quaternion().setFromEuler(new THREE.Euler(x,0,z,'ZXY'));
+function b3ApplyPose(fig,c){const T=THREE,{B,d0,body}=fig.userData,dn=new T.Vector3(0,-1,0);
+  for(const sd of['L','R']){const s=sd==='L'?1:-1,a=c[sd];
+    const qU=b3Q(a.sx,s*a.sz),qF=qU.clone().multiply(b3Q(a.ex,s*a.ez));
+    const wU=new T.Quaternion().setFromUnitVectors(d0['ua'+sd],dn.clone().applyQuaternion(qU));
+    const wF=new T.Quaternion().setFromUnitVectors(d0['fa'+sd],dn.clone().applyQuaternion(qF));
+    B['upperarm01.'+sd].quaternion.copy(wU);B['lowerarm01.'+sd].quaternion.copy(wU.clone().invert().multiply(wF));
+    const qH=b3Q(a.hx,s*a.hz),qK=qH.clone().multiply(b3Q(a.kx,0));
+    const wH=new T.Quaternion().setFromUnitVectors(d0['th'+sd],dn.clone().applyQuaternion(qH)),wK=new T.Quaternion().setFromUnitVectors(d0['sh'+sd],dn.clone().applyQuaternion(qK));
+    B['upperleg01.'+sd].quaternion.copy(wH);B['lowerleg01.'+sd].quaternion.copy(wH.clone().invert().multiply(wK));B['foot.'+sd].quaternion.copy(wK.clone().invert())}
+  body.rotation.y=c.turn}
+function b3PoseTgt(id){const P0=POSES.find(x=>x.id===id)||POSES[0];return{L:P0.L||P0.a,R:P0.R||P0.a,turn:P0.turn||0}}
+function b3Lerp(cur,tg,q){const o={turn:cur.turn+(tg.turn-cur.turn)*q};for(const sd of['L','R']){o[sd]={};for(const x in tg[sd])o[sd][x]=cur[sd][x]+(tg[sd][x]-cur[sd][x])*q}return o}
+function b3UserSpec(w,t){const b=b3Base(),p=b3Prm(w,b),ms={},m=b3Ms(t),scale=m?Math.pow(w/(b3WAt(m.t)||w),.5):1;
+  if(m)for(const k in B3MAP)if(+m[k])ms[k]=Math.round(+m[k]*scale*10)/10;
+  const a=P.b3||{},ex={},n=(x,tn)=>{if(+a[x]&&!ms[{ar:'arm',ch:'chest',wa:'waist',lg:'thigh'}[x]])ex[tn]=b3cl((+a[x]-1)*4,-.9,.9)};
+  n('ar','a_upperarm-muscle');n('ch','t_muscle-pectoral');n('sh','m_shoulder-dist');n('wa','m_waist-circ');n('lg','a_upperleg-muscle');
+  return{sx:b.male?'M':'F',H:b.H,w:Math.round(w*10)/10,bf:Math.round(p.bf*100)/100,ms,ex,p}}
+function b3WAt(t){if(!W.length)return 0;let best=W[0];for(const x of W)if(Math.abs(x.t-t)<Math.abs(best.t-t))best=x;return +best.v}
+function b3LegSpec(L){return{sx:'M',H:L.h/100,w:L.w,bf:L.bf,ms:L.ms,ex:Object.assign({'t_vshape':.6,'t_muscle-dorsi':.7},L.ex||{})}}
+function b3Cur(){const b=b3Base(),md=B3.mode;let w=b.Wn,t=Date.now();
+  if(md==='time'&&B3.tl.length){const e=B3.tl[B3.ti];w=e.v;t=e.t}else if(md==='if')w=B3.w;return{b,w,t}}
+function b3Build(){if(!BD)return;for(const f of B3.figs){B3.root.remove(f);f.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()})}B3.figs=[];
+  const{b,w,t}=b3Cur(),us=b3UserSpec(w,t),ur=b3Fit(us),me=b3Mesh(ur,0x8a6a1f,0xffcc55);B3.figs.push(me);let maxH=us.H,L=null,lr=null;
+  if(B3.mode==='leg'){L=LEG.find(x=>x.id===B3.leg)||LEG[0];lr=b3Fit(b3LegSpec(L));const lf=b3Mesh(lr,0x3c5870,0x9fdcff);B3.figs.push(lf);maxH=Math.max(maxH,L.h/100);
+    const gap=.62*maxH/1.8+.06;me.position.x=-gap/2;lf.position.x=gap/2}
+  for(const f of B3.figs){B3.root.add(f);b3ApplyPose(f,B3.cur)}
+  const dist=maxH*.64/Math.tan(15*Math.PI/180)*(B3.mode==='leg'?1.08:1);
+  B3.cam.position.set(0,maxH*.55,dist);B3.cam.lookAt(0,maxH*.5,0);b3Info(us,ur,b,L,lr)}
+function b3Info(us,ur,b,L,lr){const p=us.p,bf=Math.round(p.bf*100);let h=`<b>Ты</b> · ${Math.round(us.H*100)} см · ${us.w.toFixed(1)} кг · жир ≈ ${bf}% · FFMI ${p.ffmi.toFixed(1)}`;
+  if(B3.mode==='time'&&B3.tl.length){const e=B3.tl[B3.ti];h+=`<br><span class="hint" style="margin:0">${esc(dfmt(new Date(e.t)))}</span>`}
+  if(B3.mode==='if'){const d=us.w-b.Wn;h+=`<br><span class="hint" style="margin:0">${d>=0?'+':''}${d.toFixed(1)} кг от сейчас${Math.abs(d)>=.5?` · в темпе 0,5 кг/нед ≈ ${Math.ceil(Math.abs(d)/.5)} нед.`:''}</span>`}
+  const C=ur.circ,lab={arm:'Бицепс',chest:'Грудь',waist:'Талия',thigh:'Бедро',calf:'Икра',neck:'Шея'};
+  const mine=k=>us.ms[k]?`<b>${Math.round(us.ms[k])}</b>`:`≈${Math.round(C[k])}`;
+  if(!L)h+=`<table class="rec b3m"><tr>${['arm','chest','waist','thigh','calf'].map(k=>`<td>${lab[k]}<br>${mine(k)}</td>`).join('')}</tr></table><span class="hint" style="margin:0">см · жирным — твои замеры, «≈» — расчёт модели</span>`;
+  $('b3Me').innerHTML=h;const lc=$('b3Leg');
+  if(!L){lc.hidden=true;return}lc.hidden=false;const lp=b3Leg(L),dh=L.h-Math.round(us.H*100),dw=L.w-us.w,need=Math.max(0,lp.ffmi*us.H*us.H-p.ffm);
+  lc.innerHTML=`<h3>${esc(L.n)}</h3><p class="b3t">${esc(L.o)} · ${esc(L.t)}</p><p>${esc(L.b)}</p>
+  <table class="rec b3m"><tr><th></th><th>Ты</th><th>${esc(L.n.split(' ')[0])}</th></tr>
+  <tr><td>Рост</td><td>${Math.round(us.H*100)}</td><td>${L.h}</td></tr><tr><td>Вес</td><td>${us.w.toFixed(0)}</td><td>≈${L.w}</td></tr>
+  ${['arm','chest','waist','thigh','calf'].map(k=>`<tr><td>${lab[k]}</td><td>${mine(k)}</td><td>≈${L.ms[k]}</td></tr>`).join('')}
+  <tr><td>FFMI</td><td>${p.ffmi.toFixed(1)}</td><td>≈${lp.ffmi.toFixed(1)}</td></tr></table>
+  <p class="hint">Рост в см, вес в кг, обхваты в см (бицепс — напряжённый). Цифры спортсменов — пиковая форма, по открытым источникам; точных официальных замеров нет. ${dh>0?'Он выше на '+dh+' см':dh<0?'Он ниже на '+(-dh)+' см':''}${dh?', ':''}${dw>0?'тяжелее на '+dw.toFixed(0):'легче на '+(-dw).toFixed(0)} кг. Догнать его по мышцам при твоём росте — ≈ ${need.toFixed(0)} кг сухой массы. FFMI выше 25 почти не встречается без фармакологии — это ориентир для интереса, не цель.</p>
+  <a class="gbtn b3w" href="https:\/\/ru.wikipedia.org/w/index.php?search=${encodeURIComponent(L.n)}" target="_blank" rel="noopener">📷 Фото и биография — Википедия</a>`}
+function b3Panel(){const md=B3.mode,b=b3Base();let h='';
+  if(md==='time'){if(B3.tl.length<2)h='<p class="hint">Добавь хотя бы два взвешивания в разные дни — и здесь появится ползунок, как менялось тело.</p>';
+    else h=`<label class="b3l">Дата<input type="range" id="b3Ti" min="0" max="${B3.tl.length-1}" step="1" value="${B3.ti}"></label><button class="gbtn" id="b3Play">▶ Проиграть</button>`}
+  if(md==='if')h=`<label class="b3l">Вес, кг: <b id="b3Wv">${B3.w.toFixed(1)}</b><input type="range" id="b3W" min="${Math.max(40,Math.floor(b.Wn-30))}" max="${Math.ceil(b.Wn+50)}" step="0.5" value="${B3.w}"></label>${+P.tw?`<button class="gbtn" id="b3Goal">К цели: ${esc(P.tw)} кг</button>`:''}`;
+  if(md==='leg')h=`<div class="chipsr b3ch">${LEG.map(L=>`<button data-b3leg="${L.id}" class="${L.id===B3.leg?'on':''}">${esc(L.n)}</button>`).join('')}</div>`;
+  $('b3Pan').innerHTML=h;
+  const ms=b3Ms(Date.now());$('b3Src').textContent=`Модель: ${b.src}${ms?' + замеры':''}. Это примерная модель, а не точный скан.`;$('b3Ai').hidden=!ST.aiImage;$('b3AiH').hidden=!!ST.aiImage}
+function b3Loop(){if(!B3||!B3.on)return;B3.raf=requestAnimationFrame(b3Loop);const tg=b3PoseTgt(B3.pose);B3.cur=b3Lerp(B3.cur,tg,.12);for(const f of B3.figs)b3ApplyPose(f,B3.cur);
+  if(!B3.drag&&B3.spin)B3.ry+=.004;B3.root.rotation.y=B3.ry;const c=$('b3Cv'),w=c.clientWidth,h=c.clientHeight;if(w&&h&&(c.width!==Math.round(w*B3.dpr)||c.height!==Math.round(h*B3.dpr))){B3.r.setSize(w,h,false);B3.cam.aspect=w/h;B3.cam.updateProjectionMatrix()}
+  B3.r.render(B3.scene,B3.cam)}
+async function b3Open(){$('b3d').hidden=false;$('b3St').textContent='Загружаю 3D…';$('b3St').hidden=false;
+  try{await b3Three();$('b3St').textContent='Загружаю анатомическую модель (≈1 МБ)…';await b3Data()}catch(e){$('b3St').textContent=e&&e.message==='old'?'Обнови iOS/браузер — эта версия не умеет распаковывать 3D-модель.':'Не получилось загрузить 3D. Проверь интернет и попробуй ещё раз.';return}$('b3St').hidden=true;
+  const T=THREE,c=$('b3Cv');if(!B3){const r=new T.WebGLRenderer({canvas:c,antialias:true,alpha:true}),dpr=Math.min(2,window.devicePixelRatio||1);r.setPixelRatio(dpr);
+    const scene=new T.Scene(),cam=new T.PerspectiveCamera(30,1,.05,50),root=new T.Group();scene.add(root);
+    scene.add(new T.HemisphereLight(0xfff3d0,0x201a10,.45));const d1=new T.DirectionalLight(0xffffff,1.4);d1.position.set(1.5,3,2);scene.add(d1);const d2=new T.DirectionalLight(0xffd27a,.7);d2.position.set(-3,2,-3);scene.add(d2);
+    const d3=new T.DirectionalLight(0xffffff,.5);d3.position.set(0,1,4);scene.add(d3);const gr=new T.Mesh(new T.CircleGeometry(1.6,48),new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.35}));gr.rotation.x=-Math.PI/2;scene.add(gr);
+    B3={r,dpr,scene,cam,root,figs:[],mode:'time',leg:'arnold',pose:'relax',cur:b3PoseTgt('relax'),ry:.3,spin:false,w:+lastW()||70,tl:[],ti:0};
+    let px=0;c.addEventListener('pointerdown',e=>{B3.drag=true;px=e.clientX;c.setPointerCapture(e.pointerId)});c.addEventListener('pointermove',e=>{if(!B3.drag)return;B3.ry+=(e.clientX-px)*.012;px=e.clientX});
+    const up=()=>{B3.drag=false;B3.spin=false};c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up)}
+  B3.tl=W.map(x=>({t:x.t,v:+x.v})).filter(x=>x.v>0);if(!B3.tl.length)B3.tl=[{t:Date.now(),v:+lastW()||70}];B3.ti=B3.tl.length-1;B3.w=+lastW()||70;
+  b3Tabs();b3Panel();b3Build();B3.on=true;cancelAnimationFrame(B3.raf);b3Loop()}
+function b3Close(){$('b3d').hidden=true;if(B3){B3.on=false;cancelAnimationFrame(B3.raf);clearInterval(B3.pl)}}
+function b3Tabs(){document.querySelectorAll('#b3Md button').forEach(b=>b.classList.toggle('on',b.dataset.b3m===B3.mode));document.querySelectorAll('#b3Ps button').forEach(b=>b.classList.toggle('on',b.dataset.b3p===B3.pose))}
+async function b3Photo(src){if(!ST.aiImage)return;let blob=null;try{blob=src instanceof Blob?await toJpeg(src):await (await fetch(src)).blob()}catch(e){}if(!blob){toast('Не удалось открыть фото');return}
+  $('b3St').hidden=false;$('b3St').textContent='ИИ изучает фото… 5–20 секунд';
+  try{const r=await ST.aiImage(blob,'На фото человек (фото прогресса для тренировок). Оцени телосложение. Ответь только JSON {"bf":18,"sh":1.0,"ch":1.0,"ar":1.0,"wa":1.0,"lg":1.0,"note":"коротко по-русски, до 15 слов"}. bf — процент жира (5–45). Остальное — размер плеч, груди, рук, талии и ног относительно обычного нетренированного человека того же роста и веса: 0.8 — заметно меньше, 1.0 — обычно, 1.2 — заметно больше. Если человека на фото не видно — {"bf":0}.');
+    if(!r||!+r.bf){$('b3St').textContent='На фото не видно тела. Попробуй снимок в полный рост при хорошем свете.';setTimeout(()=>$('b3St').hidden=true,3500);return}
+    const n=x=>b3cl(+x||1,.8,1.2);P.b3={bf:b3cl(Math.round(+r.bf),5,45),sh:n(r.sh),ch:n(r.ch),ar:n(r.ar),wa:n(r.wa),lg:n(r.lg),t:Date.now()};saveProfile();
+    $('b3St').hidden=true;toast('Модель обновлена по фото'+(r.note?': '+String(r.note).slice(0,80):''));b3Panel();b3Build()}
+  catch(e){$('b3St').textContent=typeof aiErrText==='function'?aiErrText(e):'ИИ сейчас не ответил. Попробуй позже.';setTimeout(()=>$('b3St').hidden=true,4000)}}
+document.addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t)return;
+  if(t.id==='b3Open'){b3Open();return}if(!B3||$('b3d').hidden)return;
+  if(t.id==='b3X'){b3Close();return}
+  if(t.dataset.b3m){B3.mode=t.dataset.b3m;clearInterval(B3.pl);b3Tabs();b3Panel();b3Build();return}
+  if(t.dataset.b3p){B3.pose=t.dataset.b3p;b3Tabs();return}
+  if(t.dataset.b3leg){B3.leg=t.dataset.b3leg;b3Panel();b3Build();return}
+  if(t.id==='b3Spin'){B3.spin=!B3.spin;return}
+  if(t.id==='b3Goal'){B3.w=+P.tw;b3Panel();b3Build();return}
+  if(t.id==='b3Play'){clearInterval(B3.pl);B3.ti=0;b3Panel();b3Build();B3.pl=setInterval(()=>{if(!B3.on||B3.mode!=='time'){clearInterval(B3.pl);return}if(B3.ti>=B3.tl.length-1){clearInterval(B3.pl);return}B3.ti++;const s=$('b3Ti');if(s)s.value=B3.ti;b3Build()},700);return}
+  if(t.id==='b3Last'){const l=PH.slice().sort((a,b)=>b.t-a.t).find(p=>/^data:image\//.test(p.img));if(!l){toast('Сначала добавь фото прогресса');return}b3Photo(l.img);return}
+  if(t.id==='b3Pick'){$('b3File').click();return}
+  if(t.id==='b3Reset'){delete P.b3;saveProfile();b3Panel();b3Build();toast('Сброшено к расчёту по росту и весу');return}});
+document.addEventListener('input',e=>{if(!B3)return;const t=e.target;if(t.id==='b3Ti'){B3.ti=+t.value;clearInterval(B3.pl);b3Build()}if(t.id==='b3W'){B3.w=+t.value;$('b3Wv').textContent=B3.w.toFixed(1);b3Build()}});
+document.addEventListener('change',e=>{if(e.target.id==='b3File'){const f=e.target.files[0];e.target.value='';if(f)b3Photo(f)}});
+
 function waitAuth(msg){$('wLoading').hidden=true;$('wAuth').hidden=false;if(msg)$('wErr').textContent=msg}
 bind();
 return{start,waitAuth,toast,$:$};
