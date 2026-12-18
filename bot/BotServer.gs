@@ -82,7 +82,6 @@ function tgDecorate_() {
     '• Пиши как другу: «съел гречку с курицей», «жим 70 на 6», «вес 76,4» — всё запишется в приложение\n' +
     '• 📸 Фото еды — посчитаю калории и белок\n' +
     '• 💪 Фото себя — сохраню как фото прогресса\n' +
-    '• 🎤 Голосовые — разберу и запишу\n' +
         '• /today — итоги дня: калории, белок, вода, шаги\n' +
     '• Кнопка «MASSA» внизу открывает всё приложение: тренировки, прогресс, рейтинг\n\n' +
     'Нажми «Старт» 👇';
@@ -90,7 +89,6 @@ function tgDecorate_() {
     '• Пиши як другові: «з\'їв гречку з куркою», «жим 70 на 6», «вага 76,4» — усе запишеться в застосунок\n' +
     '• 📸 Фото їжі — порахую калорії й білок\n' +
     '• 💪 Фото себе — збережу як фото прогресу\n' +
-    '• 🎤 Голосові — розберу й запишу\n' +
         '• /today — підсумки дня: калорії, білок, вода, кроки\n' +
     '• Кнопка «MASSA» внизу відкриває весь застосунок: тренування, прогрес, рейтинг\n\n' +
     'Натисни «Старт» 👇';
@@ -141,7 +139,7 @@ function tgPull(token) {
 function tgSeen_(id) { var c = CacheService.getScriptCache(), k = 'tgu_' + id; if (c.get(k)) return true; c.put(k, '1', 21600); return false; }
 function tgUser_(chat) { var sh = TGLINKS_(), row = findRow_(sh, 1, String(chat)); if (!row) return null; var v = sh.getRange(row, 1, 1, 5).getValues()[0]; var sum = {}; try { sum = JSON.parse(v[3] || '{}'); } catch (e) {} return { uid: String(v[1]), sum: sum, tok: String(v[4] || '') }; }
 function tgDayKey_(unix, tzMin) { var d = new Date(unix * 1000 + (tzMin || 120) * 60000); return Utilities.formatDate(d, 'UTC', 'yyyy-MM-dd'); }
-var TG_HELP = 'Пиши как другу — я разберу и запишу в MASSA:\n• «съел гречку с курицей 300 г»\n• «жим 70 на 6, 3 подхода»\n• «вес 76,4»\n• «выпил 2 стакана воды»\n• «8500 шагов»\n• «выпил гейнер»\n📸 Фото еды — посчитаю калории\n💪 Фото себя — сохраню как фото прогресса\n🎤 Голосовые — разберу и запишу\n😴 «спал 7 часов», 📏 «талия 78»\n\n/today — итоги дня\nКнопка «MASSA» внизу — открыть приложение';
+var TG_HELP = 'Пиши как другу — я разберу и запишу в MASSA:\n• «съел гречку с курицей 300 г»\n• «жим 70 на 6, 3 подхода»\n• «вес 76,4»\n• «выпил 2 стакана воды»\n• «8500 шагов»\n• «выпил гейнер»\n📸 Фото еды — посчитаю калории\n💪 Фото себя — сохраню как фото прогресса\n😴 «спал 7 часов», 📏 «талия 78»\n\n/today — итоги дня\nКнопка «MASSA» внизу — открыть приложение';
 
 function tgHandle_(u) {
   if (!u || tgSeen_(u.update_id)) return;
@@ -178,7 +176,7 @@ function tgHandle_(u) {
     else if (m.voice || m.audio || m.video_note) res = tgParseVoice_(m.voice || m.audio || m.video_note, me);
     else if (txt) res = tgParseText_(txt, me);
     else return;
-  } catch (e) { console.error(e); var em = String(e && e.message || e); tgSend_(chat, /rate_limited/.test(em) ? 'На сегодня лимит ИИ исчерпан — запиши в приложении 🙏' : /need-key/.test(em) ? '🎤 Голосовые заработают, когда владелец добавит ключ ИИ. Пока надиктуй текстом через микрофон на клавиатуре.' : /too-long/.test(em) ? 'Голосовое длиннее 3 минут — запиши покороче 🙏' : /too-big/.test(em) ? 'Файл слишком большой — пришли фото обычным сжатым способом.' : /auth/.test(em) ? '🔑 Вход в MASSA устарел. Открой приложение — и я снова смогу записывать.' : 'Не получилось разобрать 😕 Попробуй ещё раз или запиши в приложении.', tgAppBtn_()); return; }
+  } catch (e) { console.error(e); var em = String(e && e.message || e); tgSend_(chat, /rate_limited/.test(em) ? 'На сегодня лимит ИИ исчерпан — запиши в приложении 🙏' : /need-key/.test(em) ? '🎤 Голосовые не разбираю — нажми микрофон на клавиатуре Telegram и надиктуй текстом, я всё запишу.' : /too-long/.test(em) ? 'Голосовое длиннее 3 минут — запиши покороче 🙏' : /too-big/.test(em) ? 'Файл слишком большой — пришли фото обычным сжатым способом.' : /auth/.test(em) ? '🔑 Вход в MASSA устарел. Открой приложение — и я снова смогу записывать.' : 'Не получилось разобрать 😕 Попробуй ещё раз или запиши в приложении.', tgAppBtn_()); return; }
   if (res && res.kind === 'body') {
     var pi = { id: 'tg' + u.update_id, k: k, t: Date.now(), kind: 'photo', fid: res.fid, text: txt.slice(0, 200), actions: [] };
     withLock_(function () { TGINBOX_().appendRow([pi.id, me.uid, JSON.stringify(pi), new Date().toISOString()]); });
