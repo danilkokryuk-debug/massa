@@ -96,8 +96,8 @@ function tgDecorate_() {
     ['setMyDescription', { description: ru }], ['setMyDescription', { description: uk, language_code: 'uk' }],
     ['setMyShortDescription', { short_description: 'Трекер набора массы: еда, тренировки, вес и прогресс. Пиши боту — он запишет в приложение.' }],
     ['setMyShortDescription', { short_description: 'Трекер набору маси: їжа, тренування, вага й прогрес. Пиши боту — він запише в застосунок.', language_code: 'uk' }],
-    ['setMyCommands', { commands: [{ command: 'today', description: 'Итоги дня' }, { command: 'route', description: 'Маршрут и шаги за день' }, { command: 'app', description: 'Открыть приложение' }, { command: 'help', description: 'Что я умею' }, { command: 'unlink', description: 'Отключить аккаунт' }] }],
-    ['setMyCommands', { commands: [{ command: 'today', description: 'Підсумки дня' }, { command: 'route', description: 'Маршрут і кроки за день' }, { command: 'app', description: 'Відкрити застосунок' }, { command: 'help', description: 'Що я вмію' }, { command: 'unlink', description: 'Відключити акаунт' }], language_code: 'uk' }],
+    ['setMyCommands', { commands: [{ command: 'today', description: 'Итоги дня' }, { command: 'route', description: 'Маршрут и шаги за день' }, { command: 'app', description: 'Открыть приложение' }, { command: 'help', description: 'Что я умею' }] }],
+    ['setMyCommands', { commands: [{ command: 'today', description: 'Підсумки дня' }, { command: 'route', description: 'Маршрут і кроки за день' }, { command: 'app', description: 'Відкрити застосунок' }, { command: 'help', description: 'Що я вмію' }], language_code: 'uk' }],
     ['setChatMenuButton', { menu_button: { type: 'web_app', text: 'MASSA', web_app: { url: TG_APP_URL } } }]
   ];
   calls.forEach(function (c) { try { tgApi_(c[0], c[1]); } catch (e) { console.error(c[0], e); } });
@@ -163,7 +163,6 @@ function tgHandle_(u) {
   }
   if (/^\/route/.test(txt)) { tgSend_(chat, tgRouteText_(me), tgAppBtn_('🗺 Маршрут в MASSA')); return; }
   if (/^\/app/.test(txt)) { tgSend_(chat, 'Открывай 👇', tgAppBtn_()); return; }
-  if (/^\/unlink/.test(txt)) { withLock_(function () { var sh = TGLINKS_(), r = findRow_(sh, 1, String(chat)); if (r) sh.deleteRow(r); }); tgSend_(chat, '👋 Аккаунт отключён. Подключить снова: MASSA → Профиль → Telegram.'); return; }
   if (/^\/today/.test(txt)) {
     var pend = tgPending_(me.uid);
     tgSend_(chat, (me.sum.today || 'Открой MASSA один раз — и я буду знать твои итоги дня.') + (pend ? '\n\n⏳ Ещё ' + pend + ' запис. из бота попадут в приложение при открытии.' : ''), tgAppBtn_('📱 Подробнее в MASSA'));
