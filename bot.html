@@ -12,7 +12,7 @@ a.o{background:#ffffff12;color:#efe6cf}textarea{width:100%;height:120px;box-sizi
  * Всё объявлено через function/var, чтобы файл не конфликтовал с основным кодом.
  */
 var TG_APP_URL = &#x27;https://danilkokryuk-debug.github.io/massa/&#x27;;
-var TG_FNS_ = { tgSetup: tgSetup, tgStatus: tgStatus, tgLink: tgLink, tgUnlink: tgUnlink, tgPull: tgPull, tgSum: tgSum };
+var TG_FNS_ = { tgSetup: tgSetup, tgStatus: tgStatus, tgLink: tgLink, tgUnlink: tgUnlink, tgPull: tgPull, tgSum: tgSum, tgGeo: tgGeo, hsInfo: hsInfo, hsSetLink: hsSetLink, hsPush: hsPush };
 (function () { try { for (var k in TG_FNS_) API_FNS_[k] = TG_FNS_[k]; } catch (e) {} })();
 
 /* Приём запросов: и от приложения, и от Telegram (вебхук с секретом в адресе). */
@@ -56,7 +56,7 @@ function tgSetup(token, botToken, apiUrl) {
   var secret = tgProp_(&#x27;TG_SECRET&#x27;) || Utilities.getUuid().replace(/-/g, &#x27;&#x27;);
   PropertiesService.getScriptProperties().setProperties({ TG_TOKEN: botToken, TG_BOT: me.username, TG_OWNER: uid, TG_SECRET: secret });
   TGLINKS_(); TGINBOX_();
-  tgApi_(&#x27;setWebhook&#x27;, { url: apiUrl + &#x27;?tgs=&#x27; + secret, allowed_updates: [&#x27;message&#x27;], drop_pending_updates: true });
+  tgApi_(&#x27;setWebhook&#x27;, { url: apiUrl + &#x27;?tgs=&#x27; + secret, allowed_updates: [&#x27;message&#x27;, &#x27;edited_message&#x27;], drop_pending_updates: true });
   tgDecorate_();
   return { bot: me.username };
 }
@@ -79,8 +79,8 @@ function tgDecorate_() {
     [&#x27;setMyDescription&#x27;, { description: ru }], [&#x27;setMyDescription&#x27;, { description: uk, language_code: &#x27;uk&#x27; }],
     [&#x27;setMyShortDescription&#x27;, { short_description: &#x27;Трекер набора массы: еда, тренировки, вес и прогресс. Пиши боту — он запишет в приложение.&#x27; }],
     [&#x27;setMyShortDescription&#x27;, { short_description: &#x27;Трекер набору маси: їжа, тренування, вага й прогрес. Пиши боту — він запише в застосунок.&#x27;, language_code: &#x27;uk&#x27; }],
-    [&#x27;setMyCommands&#x27;, { commands: [{ command: &#x27;today&#x27;, description: &#x27;Итоги дня&#x27; }, { command: &#x27;app&#x27;, description: &#x27;Открыть приложение&#x27; }, { command: &#x27;help&#x27;, description: &#x27;Что я умею&#x27; }, { command: &#x27;unlink&#x27;, description: &#x27;Отключить аккаунт&#x27; }] }],
-    [&#x27;setMyCommands&#x27;, { commands: [{ command: &#x27;today&#x27;, description: &#x27;Підсумки дня&#x27; }, { command: &#x27;app&#x27;, description: &#x27;Відкрити застосунок&#x27; }, { command: &#x27;help&#x27;, description: &#x27;Що я вмію&#x27; }, { command: &#x27;unlink&#x27;, description: &#x27;Відключити акаунт&#x27; }], language_code: &#x27;uk&#x27; }],
+    [&#x27;setMyCommands&#x27;, { commands: [{ command: &#x27;today&#x27;, description: &#x27;Итоги дня&#x27; }, { command: &#x27;route&#x27;, description: &#x27;Маршрут и шаги за день&#x27; }, { command: &#x27;app&#x27;, description: &#x27;Открыть приложение&#x27; }, { command: &#x27;help&#x27;, description: &#x27;Что я умею&#x27; }, { command: &#x27;unlink&#x27;, description: &#x27;Отключить аккаунт&#x27; }] }],
+    [&#x27;setMyCommands&#x27;, { commands: [{ command: &#x27;today&#x27;, description: &#x27;Підсумки дня&#x27; }, { command: &#x27;route&#x27;, description: &#x27;Маршрут і кроки за день&#x27; }, { command: &#x27;app&#x27;, description: &#x27;Відкрити застосунок&#x27; }, { command: &#x27;help&#x27;, description: &#x27;Що я вмію&#x27; }, { command: &#x27;unlink&#x27;, description: &#x27;Відключити акаунт&#x27; }], language_code: &#x27;uk&#x27; }],
     [&#x27;setChatMenuButton&#x27;, { menu_button: { type: &#x27;web_app&#x27;, text: &#x27;MASSA&#x27;, web_app: { url: TG_APP_URL } } }]
   ];
   calls.forEach(function (c) { try { tgApi_(c[0], c[1]); } catch (e) { console.error(c[0], e); } });
@@ -125,9 +125,11 @@ function tgDayKey_(unix, tzMin) { var d = new Date(unix * 1000 + (tzMin || 120) 
 var TG_HELP = &#x27;Пиши как другу — я разберу и запишу в MASSA:\n• «съел гречку с курицей 300 г»\n• «жим 70 на 6, 3 подхода»\n• «вес 76,4»\n• «выпил 2 стакана воды»\n• «8500 шагов»\n• «выпил гейнер»\n📸 Фото тарелки — посчитаю калории\n🎤 Голосовые тоже понимаю\n\n/today — итоги дня\nКнопка «MASSA» внизу — открыть приложение&#x27;;
 
 function tgHandle_(u) {
-  if (!u || !u.message || tgSeen_(u.update_id)) return;
-  var m = u.message, chat = m.chat.id, txt = String(m.text || m.caption || &#x27;&#x27;).trim();
-  if (m.chat.type !== &#x27;private&#x27;) return;
+  if (!u || tgSeen_(u.update_id)) return;
+  var m = u.message || u.edited_message; if (!m || !m.chat || m.chat.type !== &#x27;private&#x27;) return;
+  var chat = m.chat.id, txt = String(m.text || m.caption || &#x27;&#x27;).trim();
+  if (m.location) { tgLocation_(m, !!u.edited_message); return; }
+  if (!u.message) return;
   var st = txt.match(/^\/start(?:\s+(\d{6}))?/);
   if (st &amp;&amp; st[1]) {
     var c = CacheService.getScriptCache(), uid = c.get(&#x27;tgc_&#x27; + st[1]);
@@ -142,6 +144,7 @@ function tgHandle_(u) {
     tgSend_(chat, me ? TG_HELP : &#x27;👋 Привет! Я бот MASSA — трекера набора массы.\n\nЧтобы я записывал еду, тренировки и вес в твой аккаунт:\n1. Открой MASSA (кнопка ниже) и войди\n2. Профиль → Telegram → «Подключить»\n\nПосле этого просто пиши мне «съел 3 яйца» или «жим 70 на 6».&#x27;, tgAppBtn_());
     return;
   }
+  if (/^\/route/.test(txt)) { tgSend_(chat, tgRouteText_(me), tgAppBtn_(&#x27;🗺 Маршрут в MASSA&#x27;)); return; }
   if (/^\/app/.test(txt)) { tgSend_(chat, &#x27;Открывай 👇&#x27;, tgAppBtn_()); return; }
   if (/^\/unlink/.test(txt)) { withLock_(function () { var sh = TGLINKS_(), r = findRow_(sh, 1, String(chat)); if (r) sh.deleteRow(r); }); tgSend_(chat, &#x27;👋 Аккаунт отключён. Подключить снова: MASSA → Профиль → Telegram.&#x27;); return; }
   if (/^\/today/.test(txt)) {
@@ -201,6 +204,75 @@ function tgParseMedia_(fileId, mime, caption, sum, kind) {
   return tgJson_(aiCall_([{ role: &#x27;user&#x27;, parts: [{ inline_data: { mime_type: kind === &#x27;photo&#x27; ? &#x27;image/jpeg&#x27; : String(mime).replace(&#x27;audio/oga&#x27;, &#x27;audio/ogg&#x27;), data: b64 } }, { text: p }] }], true));
 }
 function tgJson_(s) { return JSON.parse(String(s).replace(/^```(json)?|```$/g, &#x27;&#x27;).trim()); }
+
+/* ---------- маршрут: трансляция геопозиции в Telegram ---------- */
+function TGGEO_() { return sheet_(&#x27;TgGeo&#x27;, [&#x27;key&#x27;, &#x27;uid&#x27;, &#x27;day&#x27;, &#x27;json&#x27;, &#x27;updated&#x27;]); }
+function tgDist_(a, b) { var R = 6371000, r = Math.PI / 180, x = (b[1] - a[1]) / 1e5 * r * Math.cos((a[0] + b[0]) / 2e5 * r), y = (b[0] - a[0]) / 1e5 * r; return Math.sqrt(x * x + y * y) * R; }
+function tgLocation_(m, edited) {
+  var chat = m.chat.id, me = tgUser_(chat);
+  if (!me) { if (!edited) tgSend_(chat, &#x27;Сначала подключи аккаунт: MASSA → Профиль → Telegram.&#x27;, tgAppBtn_()); return; }
+  var L = m.location, live = !!(L.live_period || edited);
+  if (!live) { tgSend_(chat, &#x27;📍 Это разовая точка. Чтобы записывать маршрут весь день:\n📎 → Геопозиция → «Транслировать геопозицию» → на 8 часов (или «пока не выключу»).&#x27;); return; }
+  var t = +(m.edit_date || m.date), pt = [Math.round(L.latitude * 1e5), Math.round(L.longitude * 1e5), t];
+  if ((+L.horizontal_accuracy || 0) &gt; 120) return;
+  var day = tgDayKey_(t, me.sum.tz), key = me.uid + &#x27;|&#x27; + day, c = CacheService.getScriptCache(), lk = &#x27;tgl_&#x27; + me.uid, last = c.get(lk);
+  if (last) { last = JSON.parse(last); if (tgDist_(last, pt) &lt; 20 &amp;&amp; t - last[2] &lt; 600) return; }
+  c.put(lk, JSON.stringify(pt), 21600);
+  withLock_(function () {
+    var sh = TGGEO_(), row = findRow_(sh, 1, key), arr = [];
+    if (row) { try { arr = JSON.parse(sh.getRange(row, 4).getValue() || &#x27;[]&#x27;); } catch (e) {} }
+    arr.push(pt); if (arr.length &gt; 2400) arr = arr.filter(function (x, i) { return i % 2 === 0 || i === arr.length - 1; });
+    var j = JSON.stringify(arr), now = new Date().toISOString();
+    if (row) sh.getRange(row, 4, 1, 2).setValues([[j, now]]); else sh.appendRow([key, me.uid, day, j, now]);
+  });
+  if (!edited) tgSend_(chat, &#x27;📍 Записываю маршрут! Держи трансляцию включённой — шаги, километры и анализ появятся в MASSA.\n/route — итоги за сегодня&#x27;);
+}
+function tgRouteRow_(uid, day) { var sh = TGGEO_(), row = findRow_(sh, 1, uid + &#x27;|&#x27; + day); if (!row) return []; try { return JSON.parse(sh.getRange(row, 4).getValue() || &#x27;[]&#x27;); } catch (e) { return []; } }
+function tgRouteStats_(arr) { var km = 0, mv = 0; for (var i = 1; i &lt; arr.length; i++) { var d = tgDist_(arr[i - 1], arr[i]), dt = arr[i][2] - arr[i - 1][2], v = dt &gt; 0 ? d / dt : 0; if (v &gt; 0.4 &amp;&amp; v &lt; 8) { km += d / 1000; mv += dt; } } return { km: km, min: Math.round(mv / 60) }; }
+function tgRouteText_(me) {
+  var day = tgDayKey_(Date.now() / 1000, me.sum.tz), arr = tgRouteRow_(me.uid, day);
+  if (arr.length &lt; 2) return &#x27;🗺 За сегодня маршрута нет.\n\nЧтобы он записывался сам: 📎 → Геопозиция → «Транслировать геопозицию» → на 8 часов. Утром включил — вечером смотришь итоги.&#x27;;
+  var s = tgRouteStats_(arr), h = +(me.sum.h || 175), steps = Math.round(s.km * 1000 / (h * 0.00415));
+  return &#x27;🗺 Маршрут за сегодня\n🚶 &#x27; + s.km.toFixed(2).replace(&#x27;.&#x27;, &#x27;,&#x27;) + &#x27; км пешком · &#x27; + s.min + &#x27; мин в движении\n👣 ≈&#x27; + steps + &#x27; шагов\n🔥 ≈&#x27; + Math.round(s.km * (+(me.sum.w || 75)) * 0.75) + &#x27; ккал\n\nКарта и анализ — в MASSA 👇&#x27;;
+}
+function tgGeo(token, days) {
+  var uid = auth_(token), sh = TGGEO_(), last = sh.getLastRow(), out = {};
+  days = Math.max(1, Math.min(31, +days || 14));
+  var lim = Utilities.formatDate(new Date(Date.now() - days * 864e5), &#x27;UTC&#x27;, &#x27;yyyy-MM-dd&#x27;);
+  if (last &lt; 2) return out;
+  sh.getRange(2, 2, last - 1, 3).getValues().forEach(function (r) { if (String(r[0]) === uid &amp;&amp; String(r[1]) &gt;= lim) out[String(r[1])] = String(r[2]); });
+  return out;
+}
+
+/* ---------- шаги из «Быстрых команд» iPhone (без открытия приложения) ---------- */
+function HSKEYS_() { return sheet_(&#x27;HsKeys&#x27;, [&#x27;key&#x27;, &#x27;uid&#x27;, &#x27;at&#x27;]); }
+function hsInfo(token) {
+  var uid = auth_(token);
+  var key = withLock_(function () { var sh = HSKEYS_(), row = findRow_(sh, 2, uid); if (row) return String(sh.getRange(row, 1).getValue()); var k = &#x27;hs&#x27; + Utilities.getUuid().replace(/-/g, &#x27;&#x27;).slice(0, 20); sh.appendRow([k, uid, new Date().toISOString()]); return k; });
+  return { key: key, link: tgProp_(&#x27;HS_LINK&#x27;) || null, owner: tgProp_(&#x27;TG_OWNER&#x27;) === uid || !tgProp_(&#x27;TG_OWNER&#x27;) };
+}
+function hsSetLink(token, url) {
+  var uid = auth_(token), owner = tgProp_(&#x27;TG_OWNER&#x27;);
+  if (owner &amp;&amp; owner !== uid) throw new Error(&#x27;not-owner&#x27;);
+  url = String(url || &#x27;&#x27;).trim(); if (url &amp;&amp; !/^https:\/\/www\.icloud\.com\/shortcuts\/[\w]+/.test(url)) throw new Error(&#x27;bad-url&#x27;);
+  PropertiesService.getScriptProperties().setProperty(&#x27;HS_LINK&#x27;, url); return true;
+}
+function hsPush(key, steps, km, day) {
+  key = String(key || &#x27;&#x27;); if (!/^hs[0-9a-f]{20}$/.test(key)) throw new Error(&#x27;bad-key&#x27;);
+  var row = findRow_(HSKEYS_(), 1, key); if (!row) throw new Error(&#x27;bad-key&#x27;);
+  var uid = String(HSKEYS_().getRange(row, 2).getValue());
+  var n = Math.max(0, Math.min(100000, Math.round(+String(steps).replace(/[^\d.,]/g, &#x27;&#x27;).replace(&#x27;,&#x27;, &#x27;.&#x27;) || 0)));
+  var d = Math.max(0, Math.min(150, +String(km || 0).replace(/[^\d.,]/g, &#x27;&#x27;).replace(&#x27;,&#x27;, &#x27;.&#x27;) || 0));
+  var lr = findRow_(TGLINKS_(), 2, uid), tz = 120; if (lr) { try { tz = +JSON.parse(TGLINKS_().getRange(lr, 4).getValue() || &#x27;{}&#x27;).tz || 120; } catch (e) {} }
+  day = /^\d{4}-\d\d-\d\d$/.test(String(day || &#x27;&#x27;)) ? String(day) : tgDayKey_(Date.now() / 1000, tz);
+  var item = { id: &#x27;hs&#x27; + Date.now(), k: day, t: Date.now(), text: &#x27;Шаги из «Здоровья»&#x27;, src: &#x27;health&#x27;, actions: [{ type: &#x27;steps&#x27;, n: n, km: Math.round(d * 100) / 100 }] };
+  withLock_(function () {
+    var sh = TGINBOX_(), last = sh.getLastRow();
+    if (last &gt;= 2) { var v = sh.getRange(2, 2, last - 1, 2).getValues(); for (var i = v.length - 1; i &gt;= 0; i--) { if (String(v[i][0]) === uid) { try { var o = JSON.parse(v[i][1]); if (o.src === &#x27;health&#x27; &amp;&amp; o.k === day) sh.deleteRow(i + 2); } catch (e) {} } } }
+    sh.appendRow([item.id, uid, JSON.stringify(item), new Date().toISOString()]);
+  });
+  return &#x27;MASSA: &#x27; + n + &#x27; шагов записано ✅&#x27;;
+}
 </textarea></div>
 <div class="st"><h2><b class="n">2</b>Добавь его в проект MASSA</h2><ol><li>Открой <a href="https://script.google.com/home" style="color:#f3d37a">script.google.com</a> и проект MASSA. На iPhone: «аА» в адресной строке → «Запросить настольный веб-сайт».</li><li>Слева у «Файлы» нажми <b>+</b> → <b>Скрипт</b>, назови <code>Bot</code>.</li><li>Удали то, что там есть, вставь код и нажми 💾 «Сохранить».</li><li>Файл <code>Bot</code> должен стоять в списке <b>ниже</b> MASSA (новый файл встаёт вниз сам).</li></ol></div>
 <div class="st"><h2><b class="n">3</b>Обнови развертывание</h2><ol><li><b>Начать развертывание</b> → <b>Управление развертываниями</b>.</li><li>Нажми ✏️ (карандаш) → «Версия»: <b>Новая версия</b> → <b>Развернуть</b>.</li><li>Если Google попросит разрешения — разреши. Ссылка приложения не изменится.</li></ol></div>
