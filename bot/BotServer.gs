@@ -30,7 +30,7 @@ function auth_(token) {
   var uid = String(api_('me', [token]).uid); c.put(k, uid, 21600); return uid;
 }
 function doGet() { return ContentService.createTextOutput('MASSA bot ok'); }
-var TG_FNS_ = { tgCron: tgCron, wgGet: wgGet, tgFile: tgFile, tgSetKey: tgSetKey, tgSetup: tgSetup, tgStatus: tgStatus, tgLink: tgLink, tgUnlink: tgUnlink, tgPull: tgPull, tgSum: tgSum, tgGeo: tgGeo, hsInfo: hsInfo, hsSetLink: hsSetLink, hsPush: hsPush };
+var TG_FNS_ = { slPush: slPush, tgCron: tgCron, wgGet: wgGet, tgFile: tgFile, tgSetKey: tgSetKey, tgSetup: tgSetup, tgStatus: tgStatus, tgLink: tgLink, tgUnlink: tgUnlink, tgPull: tgPull, tgSum: tgSum, tgGeo: tgGeo, hsInfo: hsInfo, hsSetLink: hsSetLink, hsPush: hsPush };
 
 /* Приём запросов: и от приложения, и от Telegram (вебхук с секретом в адресе). */
 function doPost(e) {
@@ -396,4 +396,21 @@ function wgGet(key) {
   var uid = String(HSKEYS_().getRange(r, 2).getValue()), sr = findRow_(SUMS_(), 1, uid);
   if (!sr) return { empty: true };
   var v = SUMS_().getRange(sr, 2, 1, 2).getValues()[0], o = JSON.parse(v[0] || '{}'); o.at = v[1]; delete o.ex; return o;
+}
+
+/* ---------- сон из «Быстрых команд»: «Отбой начинается» и «Пробуждение» ---------- */
+function slPush(key, kind, ts) {
+  key = String(key || ''); if (!/^hs[0-9a-f]{20}$/.test(key)) throw new Error('bad-key');
+  var row = findRow_(HSKEYS_(), 1, key); if (!row) throw new Error('bad-key');
+  var uid = String(HSKEYS_().getRange(row, 2).getValue()), now = +ts > 1e12 ? +ts : Date.now(), p = PropertiesService.getScriptProperties(), pk = 'slb_' + uid;
+  var tz = 120, sr = findRow_(SUMS_(), 1, uid); if (sr) { try { tz = +JSON.parse(SUMS_().getRange(sr, 2).getValue() || '{}').tz || 120; } catch (e) {} }
+  var hm = function (t) { var d = new Date(t + tz * 60000); return ('0' + d.getUTCHours()).slice(-2) + ':' + ('0' + d.getUTCMinutes()).slice(-2); };
+  if (String(kind) === 'bed') { p.setProperty(pk, String(now)); return 'MASSA: спокойной ночи 🌙 записал ' + hm(now); }
+  var bed = +p.getProperty(pk) || 0, h = bed ? (now - bed) / 36e5 : 0, day = tgDayKey_(now / 1000, tz);
+  if (!(h >= 1.5 && h <= 16)) { bed = 0; h = 0; }
+  var act = { type: 'sleepT', wake: hm(now), src: 'auto' }; if (bed) { act.bed = hm(bed); act.h = Math.round(h * 10) / 10; }
+  var item = { id: 'sl' + now, k: day, t: now, text: 'Сон из «Режима сна»', src: 'sleep', actions: [act] };
+  withLock_(function () { TGINBOX_().appendRow([item.id, uid, JSON.stringify(item), new Date().toISOString()]); });
+  p.deleteProperty(pk);
+  return 'MASSA: доброе утро ☀️ ' + (bed ? 'сон ' + act.h + ' ч' : 'подъём ' + act.wake);
 }
