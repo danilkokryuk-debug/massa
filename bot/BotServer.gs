@@ -143,6 +143,11 @@ function tgDayKey_(unix, tzMin) { var d = new Date(unix * 1000 + (tzMin || 120) 
 var TG_HELP = 'Пиши как другу — я разберу и запишу в MASSA:\n• «съел гречку с курицей 300 г»\n• «жим 70 на 6, 3 подхода»\n• «вес 76,4»\n• «выпил 2 стакана воды»\n• «8500 шагов»\n• «выпил гейнер»\n📸 Фото еды — посчитаю калории\n💪 Фото себя — сохраню как фото прогресса\n😴 «спал 7 часов», 📏 «талия 78»\n\n/today — итоги дня\nКнопка «MASSA» внизу — открыть приложение';
 
 function tgHandle_(u) {
+  try { tgHandle0_(u); } catch (e) {
+    console.error(e); var m = u && u.message; if (m && m.chat && m.chat.type === 'private') tgSend_(m.chat.id, '😕 Не успел обработать — пришли ещё раз, пожалуйста.');
+  }
+}
+function tgHandle0_(u) {
   if (!u || tgSeen_(u.update_id)) return;
   var m = u.message || u.edited_message; if (!m || !m.chat || m.chat.type !== 'private') return;
   var chat = m.chat.id, txt = String(m.text || m.caption || '').trim();
@@ -151,7 +156,7 @@ function tgHandle_(u) {
   var st = txt.match(/^\/start(?:\s+(\d{6}))?/);
   if (st && st[1]) {
     var c = CacheService.getScriptCache(), lk = c.get('tgc_' + st[1]), uid = lk ? JSON.parse(lk)[0] : '', utok = lk ? JSON.parse(lk)[1] : '';
-    if (!uid) { tgSend_(chat, '⏳ Код устарел. Открой MASSA → Профиль → Telegram и нажми «Подключить» ещё раз.', tgAppBtn_()); return; }
+    if (!uid) { var al = tgUser_(chat); tgSend_(chat, al ? '✅ Ты уже подключён — всё работает. Пиши мне еду, подходы, вес или шли фото.\n/today — итоги дня' : '⏳ Ссылка устарела. Открой MASSA (кнопка ниже) и нажми «✈️ Перейти в Telegram» ещё раз.', tgAppBtn_()); return; }
     c.remove('tgc_' + st[1]);
     withLock_(function () { var sh = TGLINKS_(); var r1 = findRow_(sh, 2, uid); if (r1) sh.deleteRow(r1); var r2 = findRow_(sh, 1, String(chat)); if (r2) sh.deleteRow(r2); sh.appendRow([String(chat), uid, new Date().toISOString(), '{}', utok]); });
     tgSend_(chat, '✅ Аккаунт MASSA подключён! Привет' + (m.from && m.from.first_name ? ', ' + m.from.first_name : '') + ' 👋\n\n' + TG_HELP, tgAppBtn_());
@@ -159,9 +164,10 @@ function tgHandle_(u) {
   }
   var me = tgUser_(chat);
   if (/^\/(start|help)/.test(txt) || !me) {
-    tgSend_(chat, me ? TG_HELP : '👋 Привет! Я бот MASSA — трекера набора массы.\n\nЧтобы я записывал еду, тренировки и вес в твой аккаунт:\n1. Открой MASSA (кнопка ниже) и войди\n2. Профиль → Telegram → «Подключить»\n\nПосле этого просто пиши мне «съел 3 яйца» или «жим 70 на 6».', tgAppBtn_());
+    tgSend_(chat, me ? TG_HELP : '👋 Привет! Я бот MASSA — трекера набора массы.\n\nЧтобы я записывал еду, тренировки и вес в твой аккаунт:\n1. Открой MASSA (кнопка ниже) и войди\n2. Нажми «✈️ Перейти в Telegram» (на главной или в Настройках)\n\nПосле этого просто пиши мне «съел 3 яйца» или «жим 70 на 6».', tgAppBtn_());
     return;
   }
+  if (!m.photo && txt.length < 80 && /(геолок|геопоз|локац|трансляц|маршрут|шаг|крок|км\b|прош[её]л|пройшов)/i.test(txt) && !/\d{3,}/.test(txt)) { var gs = tgGeoStatus_(me), rt = tgRouteText_(me); if (/^✅/.test(gs) && /маршрута нет/.test(rt)) rt = '🗺 Точки приходят — километры и шаги посчитаю, как только начнёшь двигаться.'; var ss = +(me.sum.steps || 0) && me.sum.date === tgDayKey_(Date.now() / 1000, me.sum.tz) ? '👣 В MASSA сегодня: ' + Math.round(me.sum.steps) + ' шагов\n' : ''; tgSend_(chat, ss + gs + '\n\n' + rt, tgAppBtn_('🗺 Маршрут в MASSA')); return; }
   if (/^\/route/.test(txt)) { tgSend_(chat, tgRouteText_(me), tgAppBtn_('🗺 Маршрут в MASSA')); return; }
   if (/^\/(quiet|stop)/.test(txt)) { tgFlag_(chat, true); tgSend_(chat, '🔕 Больше не пишу первым. Включить снова — /notify'); return; }
   if (/^\/notify/.test(txt)) { tgFlag_(chat, false); tgSend_(chat, '🔔 Буду писать утром, днём и вечером. Выключить — /quiet'); return; }
@@ -280,7 +286,7 @@ function TGGEO_() { return sheet_('TgGeo', ['key', 'uid', 'day', 'json', 'update
 function tgDist_(a, b) { var R = 6371000, r = Math.PI / 180, x = (b[1] - a[1]) / 1e5 * r * Math.cos((a[0] + b[0]) / 2e5 * r), y = (b[0] - a[0]) / 1e5 * r; return Math.sqrt(x * x + y * y) * R; }
 function tgLocation_(m, edited) {
   var chat = m.chat.id, me = tgUser_(chat);
-  if (!me) { if (!edited) tgSend_(chat, 'Сначала подключи аккаунт: MASSA → Профиль → Telegram.', tgAppBtn_()); return; }
+  if (!me) { if (!edited) tgSend_(chat, 'Сначала подключи аккаунт: открой MASSA (кнопка ниже) → «✈️ Перейти в Telegram».', tgAppBtn_()); return; }
   var L = m.location, live = !!(L.live_period || edited);
   if (!live) { tgSend_(chat, '📍 Это разовая точка. Чтобы записывать маршрут весь день:\n📎 → Геопозиция → «Транслировать геопозицию» → на 8 часов (или «пока не выключу»).'); return; }
   var t = +(m.edit_date || m.date), pt = [Math.round(L.latitude * 1e5), Math.round(L.longitude * 1e5), t];
@@ -288,14 +294,22 @@ function tgLocation_(m, edited) {
   var day = tgDayKey_(t, me.sum.tz), key = me.uid + '|' + day, c = CacheService.getScriptCache(), lk = 'tgl_' + me.uid, last = c.get(lk);
   if (last) { last = JSON.parse(last); if (tgDist_(last, pt) < 20 && t - last[2] < 600) return; }
   c.put(lk, JSON.stringify(pt), 21600);
-  withLock_(function () {
+  var gl = LockService.getScriptLock(); if (!gl.tryLock(4000)) return;
+  try { (function () {
     var sh = TGGEO_(), row = findRow_(sh, 1, key), arr = [];
     if (row) { try { arr = JSON.parse(sh.getRange(row, 4).getValue() || '[]'); } catch (e) {} }
     arr.push(pt); if (arr.length > 2400) arr = arr.filter(function (x, i) { return i % 2 === 0 || i === arr.length - 1; });
     var j = JSON.stringify(arr), now = new Date().toISOString();
     if (row) sh.getRange(row, 4, 1, 2).setValues([[j, now]]); else sh.appendRow([key, me.uid, day, j, now]);
-  });
+  })(); } finally { gl.releaseLock(); }
   if (!edited) tgSend_(chat, '📍 Записываю маршрут! Держи трансляцию включённой — шаги, километры и анализ появятся в MASSA.\n/route — итоги за сегодня');
+}
+function tgGeoStatus_(me) {
+  var last = CacheService.getScriptCache().get('tgl_' + me.uid), t = 0; if (last) { try { t = JSON.parse(last)[2]; } catch (e) {} }
+  if (!t) { var arr = tgRouteRow_(me.uid, tgDayKey_(Date.now() / 1000, me.sum.tz)); if (arr.length) t = arr[arr.length - 1][2]; }
+  if (!t) return '📍 Геолокация пока не приходит. Включи: 📎 → Геопозиция → «Транслировать геопозицию».';
+  var mn = Math.round((Date.now() / 1000 - t) / 60);
+  return mn <= 30 ? '✅ Геолокация работает — последняя точка ' + (mn < 1 ? 'только что' : mn + ' мин назад') + '.' : '⚠️ Последняя точка была ' + (mn < 120 ? mn + ' мин' : Math.round(mn / 60) + ' ч') + ' назад. Если трансляция включена — просто пройдись, точки придут при движении.';
 }
 function tgRouteRow_(uid, day) { var sh = TGGEO_(), row = findRow_(sh, 1, uid + '|' + day); if (!row) return []; try { return JSON.parse(sh.getRange(row, 4).getValue() || '[]'); } catch (e) { return []; } }
 function tgRouteStats_(arr) { var km = 0, mv = 0; for (var i = 1; i < arr.length; i++) { var d = tgDist_(arr[i - 1], arr[i]), dt = arr[i][2] - arr[i - 1][2], v = dt > 0 ? d / dt : 0; if (v > 0.4 && v < 8) { km += d / 1000; mv += dt; } } return { km: km, min: Math.round(mv / 60) }; }
