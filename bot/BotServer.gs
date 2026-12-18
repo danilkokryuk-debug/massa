@@ -30,7 +30,7 @@ function auth_(token) {
   var uid = String(api_('me', [token]).uid); c.put(k, uid, 21600); return uid;
 }
 function doGet() { return ContentService.createTextOutput('MASSA bot ok'); }
-var TG_FNS_ = { tgSetup: tgSetup, tgStatus: tgStatus, tgLink: tgLink, tgUnlink: tgUnlink, tgPull: tgPull, tgSum: tgSum, tgGeo: tgGeo, hsInfo: hsInfo, hsSetLink: hsSetLink, hsPush: hsPush };
+var TG_FNS_ = { tgFile: tgFile, tgSetKey: tgSetKey, tgSetup: tgSetup, tgStatus: tgStatus, tgLink: tgLink, tgUnlink: tgUnlink, tgPull: tgPull, tgSum: tgSum, tgGeo: tgGeo, hsInfo: hsInfo, hsSetLink: hsSetLink, hsPush: hsPush };
 
 /* Приём запросов: и от приложения, и от Telegram (вебхук с секретом в адресе). */
 function doPost(e) {
@@ -80,13 +80,17 @@ function tgSetup(token, botToken, apiUrl) {
 function tgDecorate_() {
   var ru = '💪 MASSA — твой тренер по набору массы прямо в Telegram.\n\n' +
     '• Пиши как другу: «съел гречку с курицей», «жим 70 на 6», «вес 76,4» — всё запишется в приложение\n' +
-    '• 📸 Фото тарелки — посчитаю калории и белок\n' +
+    '• 📸 Фото еды — посчитаю калории и белок\n' +
+    '• 💪 Фото себя — сохраню как фото прогресса\n' +
+    '• 🎤 Голосовые — разберу и запишу\n' +
         '• /today — итоги дня: калории, белок, вода, шаги\n' +
     '• Кнопка «MASSA» внизу открывает всё приложение: тренировки, прогресс, рейтинг\n\n' +
     'Нажми «Старт» 👇';
   var uk = '💪 MASSA — твій тренер з набору маси прямо в Telegram.\n\n' +
     '• Пиши як другові: «з\'їв гречку з куркою», «жим 70 на 6», «вага 76,4» — усе запишеться в застосунок\n' +
-    '• 📸 Фото тарілки — порахую калорії й білок\n' +
+    '• 📸 Фото їжі — порахую калорії й білок\n' +
+    '• 💪 Фото себе — збережу як фото прогресу\n' +
+    '• 🎤 Голосові — розберу й запишу\n' +
         '• /today — підсумки дня: калорії, білок, вода, кроки\n' +
     '• Кнопка «MASSA» внизу відкриває весь застосунок: тренування, прогрес, рейтинг\n\n' +
     'Натисни «Старт» 👇';
@@ -104,7 +108,7 @@ function tgDecorate_() {
 /* ---------- привязка аккаунта ---------- */
 function tgStatus(token) {
   var uid = auth_(token), bot = tgProp_('TG_BOT'), row = findRow_(TGLINKS_(), 2, uid);
-  return { bot: bot || null, linked: !!row, owner: !tgProp_('TG_OWNER') || tgProp_('TG_OWNER') === uid };
+  return { bot: bot || null, linked: !!row, owner: !tgProp_('TG_OWNER') || tgProp_('TG_OWNER') === uid, ai: !!tgProp_('GEMINI_KEY') };
 }
 function tgLink(token) {
   var uid = auth_(token); if (!tgProp_('TG_BOT')) throw new Error('tg-off');
@@ -127,7 +131,7 @@ function tgPull(token) {
   return withLock_(function () {
     var sh = TGINBOX_(), last = sh.getLastRow(); if (last < 2) return [];
     var vals = sh.getRange(2, 1, last - 1, 3).getValues(), out = [], del = [];
-    vals.forEach(function (r, i) { if (String(r[1]) === uid) { out.push(String(r[2])); del.push(i + 2); } });
+    vals.forEach(function (r, i) { if (String(r[1]) === uid) { out.push(String(r[2])); del.push(i + 2); try { var o = JSON.parse(r[2]); if (o.fid) CacheService.getScriptCache().put('tgf_' + o.fid, uid, 21600); } catch (e) {} } });
     for (var i = del.length - 1; i >= 0; i--) sh.deleteRow(del[i]);
     return out;
   });
@@ -137,7 +141,7 @@ function tgPull(token) {
 function tgSeen_(id) { var c = CacheService.getScriptCache(), k = 'tgu_' + id; if (c.get(k)) return true; c.put(k, '1', 21600); return false; }
 function tgUser_(chat) { var sh = TGLINKS_(), row = findRow_(sh, 1, String(chat)); if (!row) return null; var v = sh.getRange(row, 1, 1, 5).getValues()[0]; var sum = {}; try { sum = JSON.parse(v[3] || '{}'); } catch (e) {} return { uid: String(v[1]), sum: sum, tok: String(v[4] || '') }; }
 function tgDayKey_(unix, tzMin) { var d = new Date(unix * 1000 + (tzMin || 120) * 60000); return Utilities.formatDate(d, 'UTC', 'yyyy-MM-dd'); }
-var TG_HELP = 'Пиши как другу — я разберу и запишу в MASSA:\n• «съел гречку с курицей 300 г»\n• «жим 70 на 6, 3 подхода»\n• «вес 76,4»\n• «выпил 2 стакана воды»\n• «8500 шагов»\n• «выпил гейнер»\n📸 Фото тарелки — посчитаю калории\n\n/today — итоги дня\nКнопка «MASSA» внизу — открыть приложение';
+var TG_HELP = 'Пиши как другу — я разберу и запишу в MASSA:\n• «съел гречку с курицей 300 г»\n• «жим 70 на 6, 3 подхода»\n• «вес 76,4»\n• «выпил 2 стакана воды»\n• «8500 шагов»\n• «выпил гейнер»\n📸 Фото еды — посчитаю калории\n💪 Фото себя — сохраню как фото прогресса\n🎤 Голосовые — разберу и запишу\n😴 «спал 7 часов», 📏 «талия 78»\n\n/today — итоги дня\nКнопка «MASSA» внизу — открыть приложение';
 
 function tgHandle_(u) {
   if (!u || tgSeen_(u.update_id)) return;
@@ -169,11 +173,18 @@ function tgHandle_(u) {
   }
   var k = tgDayKey_(m.date, me.sum.tz), res;
   try {
-    if (m.photo && m.photo.length) res = tgParseMedia_(m.photo[m.photo.length - 1].file_id, 'image/jpeg', txt, me, 'photo');
-    else if (m.voice || m.audio || m.video_note) { tgSend_(chat, '🎤 Голосовые пока не разбираю. Нажми микрофон на клавиатуре Telegram и надиктуй текстом — запишу.'); return; }
+    var img = m.photo && m.photo.length ? m.photo[m.photo.length - 1] : (m.document && /^image\//.test(m.document.mime_type || '') ? m.document : null);
+    if (img) res = tgParsePhoto_(img.file_id, txt, me);
+    else if (m.voice || m.audio || m.video_note) res = tgParseVoice_(m.voice || m.audio || m.video_note, me);
     else if (txt) res = tgParseText_(txt, me);
     else return;
-  } catch (e) { console.error(e); var em = String(e && e.message || e); tgSend_(chat, /rate_limited/.test(em) ? 'На сегодня лимит ИИ исчерпан — запиши в приложении 🙏' : /auth/.test(em) ? '🔑 Вход в MASSA устарел. Открой приложение — и я снова смогу записывать.' : 'Не получилось разобрать 😕 Попробуй ещё раз или запиши в приложении.', tgAppBtn_()); return; }
+  } catch (e) { console.error(e); var em = String(e && e.message || e); tgSend_(chat, /rate_limited/.test(em) ? 'На сегодня лимит ИИ исчерпан — запиши в приложении 🙏' : /need-key/.test(em) ? '🎤 Голосовые заработают, когда владелец добавит ключ ИИ. Пока надиктуй текстом через микрофон на клавиатуре.' : /too-long/.test(em) ? 'Голосовое длиннее 3 минут — запиши покороче 🙏' : /too-big/.test(em) ? 'Файл слишком большой — пришли фото обычным сжатым способом.' : /auth/.test(em) ? '🔑 Вход в MASSA устарел. Открой приложение — и я снова смогу записывать.' : 'Не получилось разобрать 😕 Попробуй ещё раз или запиши в приложении.', tgAppBtn_()); return; }
+  if (res && res.kind === 'body') {
+    var pi = { id: 'tg' + u.update_id, k: k, t: Date.now(), kind: 'photo', fid: res.fid, text: txt.slice(0, 200), actions: [] };
+    withLock_(function () { TGINBOX_().appendRow([pi.id, me.uid, JSON.stringify(pi), new Date().toISOString()]); });
+    tgSend_(chat, '💪 Фото прогресса принял! Появится в MASSA → Прогресс → Фото, рядом с прошлыми — можно будет сравнить «до/после».' + (res.reply ? '\n\n' + String(res.reply).slice(0, 400) : ''));
+    return;
+  }
   var acts = (res && Array.isArray(res.actions) ? res.actions : []).slice(0, 12);
   if (!acts.length) { tgSend_(chat, String((res && res.reply) || '🤔 Не понял. Например: «съел 3 яйца» или «присед 80 на 5».').slice(0, 1500)); return; }
   var item = { id: 'tg' + u.update_id, k: k, t: Date.now(), text: (res.heard || txt).slice(0, 300), actions: acts };
@@ -190,6 +201,8 @@ function tgDescribe_(acts) {
     if (a.type === 'steps') return '👣 ' + Math.round(+a.n || 0) + ' шагов';
     if (a.type === 'supp') return '💊 ' + ({ gainer: 'гейнер', protein: 'протеин', creatine: 'креатин' }[a.what] || a.what);
     if (a.type === 'training') return '🏋 отмечена тренировка';
+    if (a.type === 'sleep') return '😴 сон ' + String(+a.h).replace('.', ',') + ' ч';
+    if (a.type === 'measure') return '📏 ' + ({ chest: 'грудь', waist: 'талия', arm: 'бицепс', hips: 'бёдра', thigh: 'бедро', calf: 'икра', neck: 'шея' }[a.part] || a.part) + ' ' + String(+a.cm).replace('.', ',') + ' см';
     return '';
   }).filter(String).join('\n');
 }
@@ -199,21 +212,64 @@ function tgSchema_(sum) {
     '{"type":"food","name":"название","kcal":число,"protein":число} — еда (оцени калории и белок по порции),\n' +
     '{"type":"set","ex":"название упражнения из списка","w":вес_кг,"r":повторы,"n":подходов},\n' +
     '{"type":"water","n":стаканов},{"type":"steps","n":шагов},{"type":"weight","kg":вес_тела},\n' +
-    '{"type":"supp","what":"gainer|protein|creatine"},{"type":"training"} — была тренировка.\n' +
+    '{"type":"supp","what":"gainer|protein|creatine"},{"type":"training"} — была тренировка,\n' +
+    '{"type":"sleep","h":часов_сна},{"type":"measure","part":"chest|waist|arm|hips|thigh|calf|neck","cm":число} — замер тела в см (грудь, талия, бицепс, бёдра, бедро, икра, шея).\n' +
     'Если это вопрос о питании или тренировках — actions пустой, а в reply короткий полезный ответ (до 3 предложений). Если непонятно — actions пустой и reply переспрашивает.\n' +
     'Пиши reply на языке пользователя (русский или украинский).';
 }
-function tgParseText_(txt, me) {
-  var p = 'Ты бот фитнес-приложения MASSA. Разбери сообщение пользователя.\n' + tgSchema_(me.sum) + '\nСообщение: ' + JSON.stringify(txt.slice(0, 1500));
-  return tgJson_(api_('aiJson', [me.tok, p]));
+function ai_(me, parts) {
+  var key = tgProp_('GEMINI_KEY');
+  if (key) {
+    var c = CacheService.getScriptCache(), lk = 'bai_' + me.uid + '_' + Utilities.formatDate(new Date(), 'UTC', 'yyyyMMdd'), n = +(c.get(lk) || 0);
+    if (n >= 80) throw new Error('rate_limited'); c.put(lk, String(n + 1), 21600);
+    var r = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent', { method: 'post', contentType: 'application/json', headers: { 'x-goog-api-key': key }, payload: JSON.stringify({ contents: [{ role: 'user', parts: parts }], generationConfig: { temperature: 0.4, maxOutputTokens: 4096, responseMimeType: 'application/json' } }), muteHttpExceptions: true });
+    if (r.getResponseCode() === 429) throw new Error('rate_limited');
+    if (r.getResponseCode() >= 300) throw new Error('ai-error ' + r.getResponseCode());
+    var j = JSON.parse(r.getContentText()); return tgJson_(((j.candidates || [])[0].content.parts || []).map(function (x) { return x.text || ''; }).join(''));
+  }
+  var media = parts.filter(function (x) { return x.inline_data; })[0], text = parts.filter(function (x) { return x.text; }).map(function (x) { return x.text; }).join('\n');
+  if (!media) return tgJson_(api_('aiJson', [me.tok, text]));
+  if (/^image\//.test(media.inline_data.mime_type)) return tgJson_(api_('aiImage', [me.tok, media.inline_data.data, text]));
+  throw new Error('need-key');
 }
-function tgParseMedia_(fileId, mime, caption, me, kind) {
+function tgDownload_(fileId, max) {
   var f = tgApi_('getFile', { file_id: fileId });
-  if ((+f.file_size || 0) > 2000000) throw new Error('too-big');
-  var blob = UrlFetchApp.fetch('https://api.telegram.org/file/bot' + tgProp_('TG_TOKEN') + '/' + f.file_path).getBlob();
-  var b64 = Utilities.base64Encode(blob.getBytes());
-  var p = 'На фото еда. Определи каждое блюдо, оцени граммы, калории и белок и верни их как действия food.' + (caption ? ' Подпись пользователя: «' + caption.slice(0, 200) + '» — доверяй ей больше, чем фото.' : '') + '\n' + tgSchema_(me.sum);
-  return tgJson_(api_('aiImage', [me.tok, b64, p]));
+  if ((+f.file_size || 0) > (max || 2000000)) throw new Error('too-big');
+  return UrlFetchApp.fetch('https://api.telegram.org/file/bot' + tgProp_('TG_TOKEN') + '/' + f.file_path).getBlob();
+}
+function tgParseText_(txt, me) {
+  return ai_(me, [{ text: 'Ты бот фитнес-приложения MASSA. Разбери сообщение пользователя.\n' + tgSchema_(me.sum) + '\nСообщение: ' + JSON.stringify(txt.slice(0, 1500)) }]);
+}
+function tgParsePhoto_(fileId, caption, me) {
+  var b64 = Utilities.base64Encode(tgDownload_(fileId, 3000000).getBytes());
+  var p = 'Определи, что на фото.\n1) Если это человек/тело (селфи в зеркале, фото формы, мышц, пресса) — это фото прогресса: верни {"kind":"body","actions":[],"reply":"короткий доброжелательный комментарий о форме, 1 предложение"}.\n' +
+    '2) Если это еда или напиток — верни {"kind":"food","actions":[...food...],"reply":""}: каждое блюдо отдельным действием food, оцени граммы, калории и белок.\n' +
+    '3) Если это этикетка/таблица КБЖУ — посчитай на всю упаковку или на указанную в подписи порцию как food.\n4) Иначе {"kind":"other","actions":[],"reply":"что не так"}.\n' +
+    (caption ? 'Подпись пользователя: «' + caption.slice(0, 200) + '» — доверяй ей больше, чем фото (например «прогресс», «форма» = фото прогресса).\n' : '') + tgSchema_(me.sum);
+  if (caption && /(прогресс|форм[аы]|до\s*\/?\s*после|тело|мышц|пресс|селфи|progress)/i.test(caption)) return { kind: 'body', fid: fileId, actions: [], reply: '' };
+  var r = ai_(me, [{ inline_data: { mime_type: 'image/jpeg', data: b64 } }, { text: p }]);
+  if (r && r.kind === 'body') r.fid = fileId;
+  return r;
+}
+function tgParseVoice_(v, me) {
+  if (!tgProp_('GEMINI_KEY')) throw new Error('need-key');
+  if ((+v.duration || 0) > 180) throw new Error('too-long');
+  var b64 = Utilities.base64Encode(tgDownload_(v.file_id, 8000000).getBytes()), mime = String(v.mime_type || 'audio/ogg').replace('audio/oga', 'audio/ogg');
+  if (/video/.test(mime)) mime = 'video/mp4';
+  return ai_(me, [{ inline_data: { mime_type: mime, data: b64 } }, { text: 'Это голосовое сообщение пользователя фитнес-приложения (русский или украинский). Дословно расшифруй его в поле heard и разбери как команду. Если в нём несколько вещей (еда, подходы, вес, сон, вода) — верни все действия.\n' + tgSchema_(me.sum) }]);
+}
+/* приложение скачивает фото прогресса из бота */
+function tgFile(token, fid) {
+  var uid = auth_(token); fid = String(fid || '');
+  var c = CacheService.getScriptCache(); if (c.get('tgf_' + fid) !== uid) { var ok = false; var sh = TGINBOX_(), last = sh.getLastRow(); if (last >= 2) sh.getRange(2, 2, last - 1, 2).getValues().forEach(function (r) { if (String(r[0]) === uid && String(r[1]).indexOf(fid) >= 0) ok = true; }); if (!ok) throw new Error('no-file'); }
+  return Utilities.base64Encode(tgDownload_(fid, 6000000).getBytes());
+}
+function tgSetKey(token, key) {
+  var uid = auth_(token), owner = tgProp_('TG_OWNER'); if (owner && owner !== uid) throw new Error('not-owner');
+  key = String(key || '').trim(); if (!/^AIza[\w-]{30,}$/.test(key)) throw new Error('bad-key');
+  var r = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models?key=' + encodeURIComponent(key), { muteHttpExceptions: true });
+  if (r.getResponseCode() >= 300) throw new Error('bad-key');
+  PropertiesService.getScriptProperties().setProperty('GEMINI_KEY', key); return true;
 }
 function tgJson_(s) { return JSON.parse(String(s).replace(/^```(json)?|```$/g, '').trim()); }
 
