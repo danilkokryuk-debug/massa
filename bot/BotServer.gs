@@ -30,7 +30,7 @@ function auth_(token) {
   var uid = String(api_('me', [token]).uid); c.put(k, uid, 21600); return uid;
 }
 function doGet() { return ContentService.createTextOutput('MASSA bot ok'); }
-var TG_FNS_ = { tgFile: tgFile, tgSetKey: tgSetKey, tgSetup: tgSetup, tgStatus: tgStatus, tgLink: tgLink, tgUnlink: tgUnlink, tgPull: tgPull, tgSum: tgSum, tgGeo: tgGeo, hsInfo: hsInfo, hsSetLink: hsSetLink, hsPush: hsPush };
+var TG_FNS_ = { tgCron: tgCron, wgGet: wgGet, tgFile: tgFile, tgSetKey: tgSetKey, tgSetup: tgSetup, tgStatus: tgStatus, tgLink: tgLink, tgUnlink: tgUnlink, tgPull: tgPull, tgSum: tgSum, tgGeo: tgGeo, hsInfo: hsInfo, hsSetLink: hsSetLink, hsPush: hsPush };
 
 /* Приём запросов: и от приложения, и от Telegram (вебхук с секретом в адресе). */
 function doPost(e) {
@@ -48,7 +48,8 @@ function doPost(e) {
 }
 
 function tgProp_(k) { return PropertiesService.getScriptProperties().getProperty(k) || ''; }
-function TGLINKS_() { return sheet_('TgLinks', ['chat', 'uid', 'at', 'sum', 'tok']); }
+function TGLINKS_() { return sheet_('TgLinks', ['chat', 'uid', 'at', 'sum', 'tok', 'sent']); }
+function SUMS_() { return sheet_('Sums', ['uid', 'json', 'at']); }
 function TGINBOX_() { return sheet_('TgInbox', ['id', 'uid', 'json', 'at']); }
 function tgApi_(m, p, tok) {
   tok = tok || tgProp_('TG_TOKEN'); if (!tok) throw new Error('tg-off');
@@ -96,8 +97,8 @@ function tgDecorate_() {
     ['setMyDescription', { description: ru }], ['setMyDescription', { description: uk, language_code: 'uk' }],
     ['setMyShortDescription', { short_description: 'Трекер набора массы: еда, тренировки, вес и прогресс. Пиши боту — он запишет в приложение.' }],
     ['setMyShortDescription', { short_description: 'Трекер набору маси: їжа, тренування, вага й прогрес. Пиши боту — він запише в застосунок.', language_code: 'uk' }],
-    ['setMyCommands', { commands: [{ command: 'today', description: 'Итоги дня' }, { command: 'route', description: 'Маршрут и шаги за день' }, { command: 'app', description: 'Открыть приложение' }, { command: 'help', description: 'Что я умею' }] }],
-    ['setMyCommands', { commands: [{ command: 'today', description: 'Підсумки дня' }, { command: 'route', description: 'Маршрут і кроки за день' }, { command: 'app', description: 'Відкрити застосунок' }, { command: 'help', description: 'Що я вмію' }], language_code: 'uk' }],
+    ['setMyCommands', { commands: [{ command: 'today', description: 'Итоги дня' }, { command: 'route', description: 'Маршрут и шаги за день' }, { command: 'quiet', description: 'Не писать первым' }, { command: 'notify', description: 'Писать первым (утро, день, вечер)' }, { command: 'app', description: 'Открыть приложение' }, { command: 'help', description: 'Что я умею' }] }],
+    ['setMyCommands', { commands: [{ command: 'today', description: 'Підсумки дня' }, { command: 'route', description: 'Маршрут і кроки за день' }, { command: 'quiet', description: 'Не писати першим' }, { command: 'notify', description: 'Писати першим (ранок, день, вечір)' }, { command: 'app', description: 'Відкрити застосунок' }, { command: 'help', description: 'Що я вмію' }], language_code: 'uk' }],
     ['setChatMenuButton', { menu_button: { type: 'web_app', text: 'MASSA', web_app: { url: TG_APP_URL } } }]
   ];
   calls.forEach(function (c) { try { tgApi_(c[0], c[1]); } catch (e) { console.error(c[0], e); } });
@@ -121,7 +122,7 @@ function tgUnlink(token) {
 /* приложение присылает итоги дня и список упражнений — бот отвечает на /today мгновенно */
 function tgSum(token, json) {
   var uid = auth_(token), s = String(json).slice(0, 6000); JSON.parse(s);
-  return withLock_(function () { var sh = TGLINKS_(), row = findRow_(sh, 2, uid); if (row) sh.getRange(row, 4, 1, 2).setValues([[s, String(token)]]); return !!row; });
+  return withLock_(function () { var ss = SUMS_(), r0 = findRow_(ss, 1, uid); if (r0) ss.getRange(r0, 2, 1, 2).setValues([[s, new Date().toISOString()]]); else ss.appendRow([uid, s, new Date().toISOString()]); var sh = TGLINKS_(), row = findRow_(sh, 2, uid); if (row) sh.getRange(row, 4, 1, 2).setValues([[s, String(token)]]); return !!row; });
 }
 /* приложение забирает записи из бота */
 function tgPull(token) {
@@ -162,6 +163,8 @@ function tgHandle_(u) {
     return;
   }
   if (/^\/route/.test(txt)) { tgSend_(chat, tgRouteText_(me), tgAppBtn_('🗺 Маршрут в MASSA')); return; }
+  if (/^\/(quiet|stop)/.test(txt)) { tgFlag_(chat, true); tgSend_(chat, '🔕 Больше не пишу первым. Включить снова — /notify'); return; }
+  if (/^\/notify/.test(txt)) { tgFlag_(chat, false); tgSend_(chat, '🔔 Буду писать утром, днём и вечером. Выключить — /quiet'); return; }
   if (/^\/app/.test(txt)) { tgSend_(chat, 'Открывай 👇', tgAppBtn_()); return; }
   if (/^\/today/.test(txt)) {
     var pend = tgPending_(me.uid);
@@ -198,6 +201,7 @@ function tgDescribe_(acts) {
     if (a.type === 'steps') return '👣 ' + Math.round(+a.n || 0) + ' шагов';
     if (a.type === 'supp') return '💊 ' + ({ gainer: 'гейнер', protein: 'протеин', creatine: 'креатин' }[a.what] || a.what);
     if (a.type === 'training') return '🏋 отмечена тренировка';
+    if (a.type === 'check') return '🫀 самочувствие ' + ['energy', 'mood', 'stress', 'hunger', 'sleepq'].filter(function (k) { return a[k]; }).map(function (k) { return { energy: '⚡', mood: '🙂', stress: '😤', hunger: '🍽', sleepq: '😴' }[k] + a[k]; }).join(' ');
     if (a.type === 'sleep') return '😴 сон ' + String(+a.h).replace('.', ',') + ' ч';
     if (a.type === 'measure') return '📏 ' + ({ chest: 'грудь', waist: 'талия', arm: 'бицепс', hips: 'бёдра', thigh: 'бедро', calf: 'икра', neck: 'шея' }[a.part] || a.part) + ' ' + String(+a.cm).replace('.', ',') + ' см';
     return '';
@@ -210,7 +214,8 @@ function tgSchema_(sum) {
     '{"type":"set","ex":"название упражнения из списка","w":вес_кг,"r":повторы,"n":подходов},\n' +
     '{"type":"water","n":стаканов},{"type":"steps","n":шагов},{"type":"weight","kg":вес_тела},\n' +
     '{"type":"supp","what":"gainer|protein|creatine"},{"type":"training"} — была тренировка,\n' +
-    '{"type":"sleep","h":часов_сна},{"type":"measure","part":"chest|waist|arm|hips|thigh|calf|neck","cm":число} — замер тела в см (грудь, талия, бицепс, бёдра, бедро, икра, шея).\n' +
+    '{"type":"sleep","h":часов_сна},{"type":"check","energy":1-5,"mood":1-5,"stress":1-5,"hunger":1-5,"sleepq":1-5} — самочувствие (только названные пункты),\n' +
+    '{"type":"measure","part":"chest|waist|arm|hips|thigh|calf|neck","cm":число} — замер тела в см (грудь, талия, бицепс, бёдра, бедро, икра, шея).\n' +
     'Если это вопрос о питании или тренировках — actions пустой, а в reply короткий полезный ответ (до 3 предложений). Если непонятно — actions пустой и reply переспрашивает.\n' +
     'Пиши reply на языке пользователя (русский или украинский).';
 }
@@ -337,4 +342,58 @@ function hsPush(key, steps, km, day) {
     sh.appendRow([item.id, uid, JSON.stringify(item), new Date().toISOString()]);
   });
   return 'MASSA: ' + n + ' шагов записано ✅';
+}
+
+/* ---------- бот пишет первым (вызывается раз в час планировщиком) ---------- */
+function tgFlag_(chat, mute) { withLock_(function () { var sh = TGLINKS_(), r = findRow_(sh, 1, String(chat)); if (!r) return; var o = {}; try { o = JSON.parse(sh.getRange(r, 6).getValue() || '{}'); } catch (e) {} o.mute = !!mute; sh.getRange(r, 6).setValue(JSON.stringify(o)); }); }
+function tgFmt_(n) { return String(Math.round(+n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
+function tgCron() {
+  if (!tgProp_('TG_TOKEN')) return 'off';
+  var sh = TGLINKS_(), last = sh.getLastRow(); if (last < 2) return 0;
+  var rows = sh.getRange(2, 1, last - 1, 6).getValues(), now = Date.now(), sent = 0;
+  rows.forEach(function (r, i) {
+    var chat = r[0], sum = {}, st = {}; try { sum = JSON.parse(r[3] || '{}'); } catch (e) {} try { st = JSON.parse(r[5] || '{}'); } catch (e) {}
+    if (st.mute) return;
+    var tz = +sum.tz || 120, loc = new Date(now + tz * 60000), h = loc.getUTCHours(), day = Utilities.formatDate(loc, 'UTC', 'yyyy-MM-dd'), dow = loc.getUTCDay();
+    if (st.d !== day) st = { d: day, s: [], mute: false };
+    var slot = h >= 8 && h < 11 ? 'm' : h >= 14 && h < 16 ? 'n' : h >= 20 && h < 23 ? 'e' : '';
+    if (!slot || st.s.indexOf(slot) >= 0) return;
+    var fresh = sum.date === day, msg = '';
+    try {
+      if (slot === 'm') msg = tgMorning_(sum);
+      else if (slot === 'n') msg = fresh && sum.prot < (sum.protGoal || 1) * 0.45 ? '🥩 Белок пока ' + Math.round(sum.prot) + ' из ' + Math.round(sum.protGoal) + ' г. Самое время перекусить: творог, яйца, курица или порция гейнера.\nНапиши, что съешь, — запишу.' : (!fresh ? '👋 Сегодня ещё ничего не записано. Что ел на завтрак и обед? Просто напиши мне — запишу в MASSA.' : '');
+      else if (slot === 'e') msg = tgEvening_(sum, fresh) + (dow === 0 && sum.week ? '\n\n' + tgWeekly_(sum) : '');
+    } catch (e) { console.error(e); }
+    st.s.push(slot); sh.getRange(i + 2, 6).setValue(JSON.stringify(st));
+    if (msg) { tgSend_(chat, msg, slot === 'e' || slot === 'm' ? tgAppBtn_('📱 Открыть MASSA') : null); sent++; }
+  });
+  return sent;
+}
+function tgMorning_(s) {
+  var name = s.nick ? ', ' + s.nick : '';
+  var t = '☀️ Доброе утро' + name + '!\n\nПлан на сегодня:\n🍽 ' + tgFmt_(s.kGoal) + ' ккал · 🥩 ' + Math.round(s.protGoal || 0) + ' г белка\n💧 ' + (s.waterGoal || 8) + ' стаканов воды';
+  if (s.woNext) t += '\n🏋 Тренировка: ' + s.woNext;
+  if (s.cyc) t += ' (' + s.cyc + ')';
+  if (s.streak) t += '\n🔥 Серия: ' + s.streak + ' дн. — не прерывай!';
+  if (s.w && s.goalW) t += '\n⚖ ' + String(s.w).replace('.', ',') + ' → ' + String(s.goalW).replace('.', ',') + ' кг';
+  return t + '\n\nУтром можешь прислать: вес, как спал и самочувствие («спал 7 ч, энергия 4»).';
+}
+function tgEvening_(s, fresh) {
+  if (!fresh) return '🌙 Как прошёл день? В MASSA сегодня пусто. Напиши мне, что ел и тренировался ли, — запишу.';
+  var pk = s.kGoal ? s.kcal / s.kGoal : 0, pp = s.protGoal ? s.prot / s.protGoal : 0, sc = Math.round(Math.min(10, (Math.min(1, pk) * 4 + Math.min(1, pp) * 3 + (s.sets ? 2 : 0) + ((s.water || 0) >= (s.waterGoal || 8) ? 1 : 0))));
+  var t = '🌙 Итоги дня · ' + sc + '/10\n🍽 ' + tgFmt_(s.kcal) + ' / ' + tgFmt_(s.kGoal) + ' ккал\n🥩 ' + Math.round(s.prot) + ' / ' + Math.round(s.protGoal) + ' г белка\n💧 ' + (s.water || 0) + ' / ' + (s.waterGoal || 8) + '\n👣 ' + tgFmt_(s.steps) + ' шагов' + (s.sets ? '\n🏋 ' + s.sets + ' подходов' : '');
+  var tip = pk < 0.9 ? '\n\n⚠ До цели ' + tgFmt_(s.kGoal - s.kcal) + ' ккал — успей перед сном (гейнер, орехи, молоко).' : pp < 0.9 ? '\n\n⚠ Не хватает ' + Math.round(s.protGoal - s.prot) + ' г белка.' : '\n\n💪 Отличный день — так и растут!';
+  return t + tip + (s.ck ? '' : '\n\nКак самочувствие? Ответь, например: «энергия 4, настроение 5, стресс 2».');
+}
+function tgWeekly_(s) {
+  var w = s.week || {}; return '📅 Неделя: ' + (w.wo || 0) + ' тренировок, ' + (w.days || 0) + ' дней в норме калорий' + (w.dw != null ? ', вес ' + (w.dw >= 0 ? '+' : '') + String(Math.round(w.dw * 10) / 10).replace('.', ',') + ' кг' : '') + '.';
+}
+
+/* ---------- виджет для iPhone (Scriptable) ---------- */
+function wgGet(key) {
+  key = String(key || ''); if (!/^hs[0-9a-f]{20}$/.test(key)) throw new Error('bad-key');
+  var r = findRow_(HSKEYS_(), 1, key); if (!r) throw new Error('bad-key');
+  var uid = String(HSKEYS_().getRange(r, 2).getValue()), sr = findRow_(SUMS_(), 1, uid);
+  if (!sr) return { empty: true };
+  var v = SUMS_().getRange(sr, 2, 1, 2).getValues()[0], o = JSON.parse(v[0] || '{}'); o.at = v[1]; delete o.ex; return o;
 }

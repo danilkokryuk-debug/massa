@@ -1,0 +1,16 @@
+name: MASSA bot — сообщения по расписанию
+on:
+  schedule:
+    - cron: '7 * * * *'
+    - cron: '37 * * * *'
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Разбудить бота
+        run: |
+          curl -sSL -m 240 -X POST -H 'Content-Type: text/plain' \
+            -d '{"fn":"tgCron","a":[]}' \
+            'https://script.google.com/macros/s/AKfycby-kpJx6ynes1cRCklIT9GzrOQ3E56jnPZtWjQ0VvQBdZ-gJSViSiERNRTZN81Ogbq7/exec'
