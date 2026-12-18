@@ -405,6 +405,15 @@ function slPush(key, kind, ts) {
   var uid = String(HSKEYS_().getRange(row, 2).getValue()), now = +ts > 1e12 ? +ts : Date.now(), p = PropertiesService.getScriptProperties(), pk = 'slb_' + uid;
   var tz = 120, sr = findRow_(SUMS_(), 1, uid); if (sr) { try { tz = +JSON.parse(SUMS_().getRange(sr, 2).getValue() || '{}').tz || 120; } catch (e) {} }
   var hm = function (t) { var d = new Date(t + tz * 60000); return ('0' + d.getUTCHours()).slice(-2) + ':' + ('0' + d.getUTCMinutes()).slice(-2); };
+  if (String(kind) === 'ping') {
+    var lp = +p.getProperty('slp_' + uid) || 0; p.setProperty('slp_' + uid, String(now));
+    var gh = lp ? (now - lp) / 36e5 : 0, lh = function (t) { return new Date(t + tz * 60000).getUTCHours(); }, wh = lh(now), bh = lh(lp);
+    if (!(gh >= 3 && gh <= 16 && wh >= 3 && wh < 15 && (bh >= 18 || bh < 7))) return 'ok';
+    var a2 = { type: 'sleepT', bed: hm(lp), wake: hm(now), h: Math.round(gh * 10) / 10, src: 'phone' }, d2 = tgDayKey_(now / 1000, tz);
+    var it = { id: 'sp' + now, k: d2, t: now, text: 'Сон по телефону', src: 'sleep', actions: [a2] };
+    withLock_(function () { TGINBOX_().appendRow([it.id, uid, JSON.stringify(it), new Date().toISOString()]); });
+    return 'MASSA: доброе утро ☀️ сон ' + a2.h + ' ч';
+  }
   if (String(kind) === 'bed') { p.setProperty(pk, String(now)); return 'MASSA: спокойной ночи 🌙 записал ' + hm(now); }
   var bed = +p.getProperty(pk) || 0, h = bed ? (now - bed) / 36e5 : 0, day = tgDayKey_(now / 1000, tz);
   if (!(h >= 1.5 && h <= 16)) { bed = 0; h = 0; }
