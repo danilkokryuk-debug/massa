@@ -30,7 +30,7 @@ function auth_(token) {
   var uid = String(api_('me', [token]).uid); c.put(k, uid, 21600); return uid;
 }
 function doGet() { return ContentService.createTextOutput('MASSA bot ok'); }
-var TG_FNS_ = { aiOn: aiOn, aiRaw: aiRaw, tgHeal: tgHeal, slPush: slPush, tgCron: tgCron, wgGet: wgGet, tgFile: tgFile, tgSetKey: tgSetKey, tgSetup: tgSetup, tgStatus: tgStatus, tgLink: tgLink, tgUnlink: tgUnlink, tgPull: tgPull, tgSum: tgSum, tgGeo: tgGeo, hsInfo: hsInfo, hsSetLink: hsSetLink, hsPush: hsPush };
+var TG_FNS_ = { meDelete: meDelete, report: report, aiOn: aiOn, aiRaw: aiRaw, tgHeal: tgHeal, slPush: slPush, tgCron: tgCron, wgGet: wgGet, tgFile: tgFile, tgSetKey: tgSetKey, tgSetup: tgSetup, tgStatus: tgStatus, tgLink: tgLink, tgUnlink: tgUnlink, tgPull: tgPull, tgSum: tgSum, tgGeo: tgGeo, hsInfo: hsInfo, hsSetLink: hsSetLink, hsPush: hsPush };
 
 /* Приём запросов: и от приложения, и от Telegram (вебхук с секретом в адресе). */
 function doPost(e) {
@@ -172,6 +172,12 @@ function tgHandle0_(u) {
   }
   var me = tgUser_(chat);
   if (/^(старт|start|меню|menu|начать)$/i.test(txt)) txt = '/start';
+  if (/^(поддержка|support|\/support)/i.test(txt)) {
+    var q = txt.replace(/^(поддержка|support|\/support)[:,\s]*/i, '').slice(0, 1500);
+    if (!q) { tgSend_(chat, '🛟 Напиши одним сообщением: «поддержка» и свой вопрос — я передам команде MASSA.'); return; }
+    try { var ow = tgProp_('TG_OWNER'), orow = ow ? findRow_(TGLINKS_(), 2, ow) : 0; if (orow) tgSend_(TGLINKS_().getRange(orow, 1).getValue(), '🛟 Поддержка от ' + ((m.from && (m.from.username ? '@' + m.from.username : m.from.first_name)) || chat) + ' (chat ' + chat + '):\n' + q); } catch (e) {}
+    tgSend_(chat, '✅ Передал команде MASSA. Ответим здесь, обычно в течение суток.'); return;
+  }
   if (/^\/(start|help)/.test(txt) || !me) {
     if (me) { tgSend_(chat, '👋 Привет! Выбирай в меню внизу или просто пиши мне.\n\n' + TG_HELP, TG_KB); return; }
     tgPromo_(chat, '👋 Привет! Я бот MASSA — трекера набора массы.\n\nЧтобы я записывал еду, тренировки и вес в твой аккаунт:\n1. Открой MASSA (кнопка ниже) и войди\n2. Нажми «✈️ Перейти в Telegram» (на главной или в Настройках)\n\nПосле этого просто пиши мне «съел 3 яйца» или «жим 70 на 6».', tgAppBtn_());
@@ -390,6 +396,27 @@ function hsPush(key, steps, km, day) {
 
 /* ---------- бот пишет первым (вызывается раз в час планировщиком) ---------- */
 /* если очередь вебхука забилась (например, трансляцией геопозиции) — сбрасываем её, чтобы бот снова отвечал сразу */
+/* удаление всех данных пользователя в боте (вместе с удалением аккаунта) */
+function meDelete(token) {
+  var uid = auth_(token), p = PropertiesService.getScriptProperties();
+  return withLock_(function () {
+    var n = 0, wipe = function (sh, col) { var last = sh.getLastRow(); if (last < 2) return; var v = sh.getRange(2, col, last - 1, 1).getValues(); for (var i = v.length - 1; i >= 0; i--) if (String(v[i][0]) === uid) { sh.deleteRow(i + 2); n++; } };
+    var tl = TGLINKS_(), last = tl.getLastRow();
+    if (last >= 2) { var v = tl.getRange(2, 1, last - 1, 2).getValues(); for (var i = v.length - 1; i >= 0; i--) if (String(v[i][1]) === uid) { try { tgSend_(v[i][0], '👋 Аккаунт MASSA удалён. Все твои данные в боте стёрты.'); } catch (e) {} tl.deleteRow(i + 2); n++; } }
+    wipe(TGINBOX_(), 2); wipe(TGGEO_(), 2); wipe(HSKEYS_(), 2); wipe(SUMS_(), 1);
+    ['slb_', 'slp_'].forEach(function (k) { p.deleteProperty(k + uid); });
+    return n;
+  });
+}
+/* жалобы на контент других пользователей (требование App Store 1.2): сохраняются и приходят владельцу в Telegram */
+function REPORTS_() { return sheet_('Reports', ['at', 'from', 'target', 'item', 'reason', 'text']); }
+function report(token, json) {
+  var uid = auth_(token), o = JSON.parse(String(json || '{}'));
+  var row = [new Date().toISOString(), uid, String(o.target || '').slice(0, 60), String(o.item || '').slice(0, 80), String(o.reason || '').slice(0, 40), String(o.text || '').slice(0, 300)];
+  withLock_(function () { REPORTS_().appendRow(row); });
+  try { var owner = tgProp_('TG_OWNER'), r = owner ? findRow_(TGLINKS_(), 2, owner) : 0; if (r) tgSend_(TGLINKS_().getRange(r, 1).getValue(), '🚩 Жалоба в MASSA\nПричина: ' + row[4] + '\nНа: ' + row[2] + '\nТекст: ' + row[5] + '\n\nПроверь в течение 24 часов и при необходимости удали контент.'); } catch (e) {}
+  return true;
+}
 function tgHookHeal_(force) {
   var w = tgApi_('getWebhookInfo', {}); if (!w || !w.url) return 'no-hook';
   var stuck = (w.pending_update_count || 0) > 20 || ((w.pending_update_count || 0) > 3 && w.last_error_date && (Date.now() / 1000 - w.last_error_date) < 1800);
