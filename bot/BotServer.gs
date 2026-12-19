@@ -30,7 +30,7 @@ function auth_(token) {
   var uid = String(api_('me', [token]).uid); c.put(k, uid, 21600); return uid;
 }
 function doGet() { return ContentService.createTextOutput('MASSA bot ok'); }
-var TG_FNS_ = { slPush: slPush, tgCron: tgCron, wgGet: wgGet, tgFile: tgFile, tgSetKey: tgSetKey, tgSetup: tgSetup, tgStatus: tgStatus, tgLink: tgLink, tgUnlink: tgUnlink, tgPull: tgPull, tgSum: tgSum, tgGeo: tgGeo, hsInfo: hsInfo, hsSetLink: hsSetLink, hsPush: hsPush };
+var TG_FNS_ = { tgHeal: tgHeal, slPush: slPush, tgCron: tgCron, wgGet: wgGet, tgFile: tgFile, tgSetKey: tgSetKey, tgSetup: tgSetup, tgStatus: tgStatus, tgLink: tgLink, tgUnlink: tgUnlink, tgPull: tgPull, tgSum: tgSum, tgGeo: tgGeo, hsInfo: hsInfo, hsSetLink: hsSetLink, hsPush: hsPush };
 
 /* Приём запросов: и от приложения, и от Telegram (вебхук с секретом в адресе). */
 function doPost(e) {
@@ -103,8 +103,8 @@ function tgDecorate_() {
     ['setMyDescription', { description: ru }], ['setMyDescription', { description: uk, language_code: 'uk' }],
     ['setMyShortDescription', { short_description: 'Трекер набора массы: еда, тренировки, вес и прогресс. Пиши боту — он запишет в приложение.' }],
     ['setMyShortDescription', { short_description: 'Трекер набору маси: їжа, тренування, вага й прогрес. Пиши боту — він запише в застосунок.', language_code: 'uk' }],
-    ['setMyCommands', { commands: [{ command: 'today', description: 'Итоги дня' }, { command: 'route', description: 'Маршрут и шаги за день' }, { command: 'quiet', description: 'Не писать первым' }, { command: 'notify', description: 'Писать первым (утро, день, вечер)' }, { command: 'app', description: 'Открыть приложение' }, { command: 'help', description: 'Что я умею' }] }],
-    ['setMyCommands', { commands: [{ command: 'today', description: 'Підсумки дня' }, { command: 'route', description: 'Маршрут і кроки за день' }, { command: 'quiet', description: 'Не писати першим' }, { command: 'notify', description: 'Писати першим (ранок, день, вечір)' }, { command: 'app', description: 'Відкрити застосунок' }, { command: 'help', description: 'Що я вмію' }], language_code: 'uk' }],
+    ['setMyCommands', { commands: [{ command: 'menu', description: 'Меню' }, { command: 'today', description: 'Итоги дня' }, { command: 'route', description: 'Маршрут и шаги за день' }, { command: 'quiet', description: 'Не писать первым' }, { command: 'notify', description: 'Писать первым (утро, день, вечер)' }, { command: 'app', description: 'Открыть приложение' }, { command: 'help', description: 'Что я умею' }] }],
+    ['setMyCommands', { commands: [{ command: 'menu', description: 'Меню' }, { command: 'today', description: 'Підсумки дня' }, { command: 'route', description: 'Маршрут і кроки за день' }, { command: 'quiet', description: 'Не писати першим' }, { command: 'notify', description: 'Писати першим (ранок, день, вечір)' }, { command: 'app', description: 'Відкрити застосунок' }, { command: 'help', description: 'Що я вмію' }], language_code: 'uk' }],
     ['setChatMenuButton', { menu_button: { type: 'web_app', text: 'MASSA', web_app: { url: TG_APP_URL } } }]
   ];
   calls.forEach(function (c) { try { tgApi_(c[0], c[1]); } catch (e) { console.error(c[0], e); } });
@@ -162,18 +162,22 @@ function tgHandle0_(u) {
   var st = txt.match(/^\/start(?:\s+(\d{6}))?/);
   if (st && st[1]) {
     var c = CacheService.getScriptCache(), lk = c.get('tgc_' + st[1]), uid = lk ? JSON.parse(lk)[0] : '', utok = lk ? JSON.parse(lk)[1] : '';
-    if (!uid) { var al = tgUser_(chat); tgSend_(chat, al ? '✅ Ты уже подключён — всё работает. Пиши мне еду, подходы, вес или шли фото.\n/today — итоги дня' : '⏳ Ссылка устарела. Открой MASSA (кнопка ниже) и нажми «✈️ Перейти в Telegram» ещё раз.', tgAppBtn_()); return; }
+    if (!uid) { var al = tgUser_(chat); tgSend_(chat, al ? '✅ Ты уже подключён — всё работает. Выбирай в меню внизу или просто пиши мне.' : '⏳ Ссылка устарела. Открой MASSA (кнопка ниже) и нажми «✈️ Перейти в Telegram» ещё раз.', al ? TG_KB : tgAppBtn_()); return; }
     c.remove('tgc_' + st[1]);
     withLock_(function () { var sh = TGLINKS_(); var r1 = findRow_(sh, 2, uid); if (r1) sh.deleteRow(r1); var r2 = findRow_(sh, 1, String(chat)); if (r2) sh.deleteRow(r2); sh.appendRow([String(chat), uid, new Date().toISOString(), '{}', utok]); });
     tgPromo_(chat, '✅ Аккаунт MASSA подключён! Привет' + (m.from && m.from.first_name ? ', ' + m.from.first_name : '') + ' 👋\n\n' + TG_HELP, tgAppBtn_());
+    tgSend_(chat, 'Меню всегда внизу 👇', TG_KB);
     return;
   }
   var me = tgUser_(chat);
+  if (/^(старт|start|меню|menu|начать)$/i.test(txt)) txt = '/start';
   if (/^\/(start|help)/.test(txt) || !me) {
-    (me ? tgSend_ : tgPromo_)(chat, me ? TG_HELP : '👋 Привет! Я бот MASSA — трекера набора массы.\n\nЧтобы я записывал еду, тренировки и вес в твой аккаунт:\n1. Открой MASSA (кнопка ниже) и войди\n2. Нажми «✈️ Перейти в Telegram» (на главной или в Настройках)\n\nПосле этого просто пиши мне «съел 3 яйца» или «жим 70 на 6».', tgAppBtn_());
+    if (me) { tgSend_(chat, '👋 Привет! Выбирай в меню внизу или просто пиши мне.\n\n' + TG_HELP, TG_KB); return; }
+    tgPromo_(chat, '👋 Привет! Я бот MASSA — трекера набора массы.\n\nЧтобы я записывал еду, тренировки и вес в твой аккаунт:\n1. Открой MASSA (кнопка ниже) и войди\n2. Нажми «✈️ Перейти в Telegram» (на главной или в Настройках)\n\nПосле этого просто пиши мне «съел 3 яйца» или «жим 70 на 6».', tgAppBtn_());
     return;
   }
   if (!m.photo && txt.length < 80 && /(геолок|геопоз|локац|трансляц|маршрут|шаг|крок|км\b|прош[её]л|пройшов)/i.test(txt) && !/\d{3,}/.test(txt)) { var gs = tgGeoStatus_(me), rt = tgRouteText_(me); if (/^✅/.test(gs) && /маршрута нет/.test(rt)) rt = '🗺 Точки приходят — километры и шаги посчитаю, как только начнёшь двигаться.'; var ss = +(me.sum.steps || 0) && me.sum.date === tgDayKey_(Date.now() / 1000, me.sum.tz) ? '👣 В MASSA сегодня: ' + Math.round(me.sum.steps) + ' шагов\n' : ''; tgSend_(chat, ss + gs + '\n\n' + rt, tgAppBtn_('🗺 Маршрут в MASSA')); return; }
+  if (tgMenuReply_(chat, txt, me)) return;
   if (/^\/route/.test(txt)) { tgSend_(chat, tgRouteText_(me), tgAppBtn_('🗺 Маршрут в MASSA')); return; }
   if (/^\/(quiet|stop)/.test(txt)) { tgFlag_(chat, true); tgSend_(chat, '🔕 Больше не пишу первым. Включить снова — /notify'); return; }
   if (/^\/notify/.test(txt)) { tgFlag_(chat, false); tgSend_(chat, '🔔 Буду писать утром, днём и вечером. Выключить — /quiet'); return; }
@@ -365,10 +369,37 @@ function hsPush(key, steps, km, day) {
 }
 
 /* ---------- бот пишет первым (вызывается раз в час планировщиком) ---------- */
+/* если очередь вебхука забилась (например, трансляцией геопозиции) — сбрасываем её, чтобы бот снова отвечал сразу */
+function tgHookHeal_(force) {
+  var w = tgApi_('getWebhookInfo', {}); if (!w || !w.url) return 'no-hook';
+  var stuck = (w.pending_update_count || 0) > 20 || ((w.pending_update_count || 0) > 3 && w.last_error_date && (Date.now() / 1000 - w.last_error_date) < 1800);
+  if (force || stuck) { tgApi_('setWebhook', { url: w.url, allowed_updates: ['message', 'edited_message'], drop_pending_updates: true, max_connections: 40 }); return 'healed ' + (w.pending_update_count || 0); }
+  return 'ok ' + (w.pending_update_count || 0);
+}
+function tgHeal() { return tgHookHeal_(true); }
+/* меню-клавиатура для пользователя */
+var TG_KB = { reply_markup: { keyboard: [
+  [{ text: '📊 Итоги дня' }, { text: '🗺 Шаги и маршрут' }],
+  [{ text: '🍽 Записать еду' }, { text: '🏋 Записать подход' }],
+  [{ text: '⚖️ Записать вес' }, { text: '😴 Сон и самочувствие' }],
+  [{ text: '📱 Открыть MASSA', web_app: { url: TG_APP_URL } }, { text: '❓ Помощь' }]
+], resize_keyboard: true, is_persistent: true, input_field_placeholder: 'Напиши, что съел или сделал…' } };
+function tgMenuReply_(chat, txt, me) {
+  var t = String(txt || '').replace(/[\uFE0F]/g, '');
+  if (/^📊|^\/today/.test(t)) { var pend = tgPending_(me.uid); tgSend_(chat, (me.sum.today || 'Открой MASSA один раз — и я буду знать твои итоги дня.') + (pend ? '\n\n⏳ Ещё ' + pend + ' запис. из бота попадут в приложение при открытии.' : ''), TG_KB); return true; }
+  if (/^🗺/.test(t)) { var gs = tgGeoStatus_(me), rt = tgRouteText_(me); if (/^✅/.test(gs) && /маршрута нет/.test(rt)) rt = '🗺 Точки приходят — километры и шаги посчитаю, как только начнёшь двигаться.'; var ss = +(me.sum.steps || 0) ? '👣 В MASSA сегодня: ' + Math.round(me.sum.steps) + ' шагов\n' : ''; tgSend_(chat, ss + gs + '\n\n' + rt, TG_KB); return true; }
+  if (/^🍽/.test(t)) { tgSend_(chat, '🍽 Напиши, что съел — например «гречка с курицей 300 г» или «3 яйца и банан». Или пришли фото еды 📸 — посчитаю калории и белок.', { reply_markup: { force_reply: true, input_field_placeholder: 'гречка с курицей 300 г' } }); return true; }
+  if (/^🏋/.test(t)) { tgSend_(chat, '🏋 Напиши подход — например «жим 80 на 8, 3 подхода» или «присед 100 на 5».', { reply_markup: { force_reply: true, input_field_placeholder: 'жим 80 на 8' } }); return true; }
+  if (/^⚖/.test(t)) { tgSend_(chat, '⚖️ Напиши вес — например «вес 76,4».', { reply_markup: { force_reply: true, input_field_placeholder: 'вес 76,4' } }); return true; }
+  if (/^😴/.test(t)) { tgSend_(chat, '😴 Напиши, как спал и как себя чувствуешь — например «спал 7 ч, энергия 4, настроение 5».', { reply_markup: { force_reply: true, input_field_placeholder: 'спал 7 ч, энергия 4' } }); return true; }
+  if (/^❓|^\/(help|menu)/.test(t)) { tgSend_(chat, TG_HELP + '\n\nМеню всегда внизу 👇', TG_KB); return true; }
+  return false;
+}
 function tgFlag_(chat, mute) { withLock_(function () { var sh = TGLINKS_(), r = findRow_(sh, 1, String(chat)); if (!r) return; var o = {}; try { o = JSON.parse(sh.getRange(r, 6).getValue() || '{}'); } catch (e) {} o.mute = !!mute; sh.getRange(r, 6).setValue(JSON.stringify(o)); }); }
 function tgFmt_(n) { return String(Math.round(+n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
 function tgCron() {
   if (!tgProp_('TG_TOKEN')) return 'off';
+  try { tgHookHeal_(); } catch (e) { console.error(e); }
   var sh = TGLINKS_(), last = sh.getLastRow(); if (last < 2) return 0;
   var rows = sh.getRange(2, 1, last - 1, 6).getValues(), now = Date.now(), sent = 0;
   rows.forEach(function (r, i) {
