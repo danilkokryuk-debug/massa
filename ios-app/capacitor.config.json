@@ -1,0 +1,16 @@
+{
+  "appId": "com.kriuk.massa",
+  "appName": "MASSA",
+  "webDir": "www",
+  "backgroundColor": "#0b0a08",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#0b0a08",
+    "limitsNavigationsToAppBoundDomains": false,
+    "scheme": "MASSA"
+  },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 600, "backgroundColor": "#0b0a08", "showSpinner": false },
+    "LocalNotifications": { "iconColor": "#D4A843" }
+  }
+}
