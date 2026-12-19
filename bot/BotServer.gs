@@ -30,7 +30,7 @@ function auth_(token) {
   var uid = String(api_('me', [token]).uid); c.put(k, uid, 21600); return uid;
 }
 function doGet() { return ContentService.createTextOutput('MASSA bot ok'); }
-var TG_FNS_ = { tgHeal: tgHeal, slPush: slPush, tgCron: tgCron, wgGet: wgGet, tgFile: tgFile, tgSetKey: tgSetKey, tgSetup: tgSetup, tgStatus: tgStatus, tgLink: tgLink, tgUnlink: tgUnlink, tgPull: tgPull, tgSum: tgSum, tgGeo: tgGeo, hsInfo: hsInfo, hsSetLink: hsSetLink, hsPush: hsPush };
+var TG_FNS_ = { aiOn: aiOn, aiRaw: aiRaw, tgHeal: tgHeal, slPush: slPush, tgCron: tgCron, wgGet: wgGet, tgFile: tgFile, tgSetKey: tgSetKey, tgSetup: tgSetup, tgStatus: tgStatus, tgLink: tgLink, tgUnlink: tgUnlink, tgPull: tgPull, tgSum: tgSum, tgGeo: tgGeo, hsInfo: hsInfo, hsSetLink: hsSetLink, hsPush: hsPush };
 
 /* Приём запросов: и от приложения, и от Telegram (вебхук с секретом в адресе). */
 function doPost(e) {
@@ -283,10 +283,26 @@ function tgFile(token, fid) {
   var c = CacheService.getScriptCache(); if (c.get('tgf_' + fid) !== uid) { var ok = false; var sh = TGINBOX_(), last = sh.getLastRow(); if (last >= 2) sh.getRange(2, 2, last - 1, 2).getValues().forEach(function (r) { if (String(r[0]) === uid && String(r[1]).indexOf(fid) >= 0) ok = true; }); if (!ok) throw new Error('no-file'); }
   return Utilities.base64Encode(tgDownload_(fid, 6000000).getBytes());
 }
+/* ---------- ИИ для всех пользователей: один серверный ключ, дневные лимиты на человека ---------- */
+var AI_MODELS = ['gemini-flash-latest', 'gemini-flash-lite-latest', 'gemini-2.5-flash-image', 'gemini-3.1-flash-image', 'gemini-3.1-flash-lite-image'];
+var AI_LIM = { txt: 80, img: 30, gen: 5 };
+function aiOn(token) { auth_(token); return { on: !!tgProp_('GEMINI_KEY'), lim: AI_LIM }; }
+function aiRaw(token, model, bodyJson) {
+  var uid = auth_(token), key = tgProp_('GEMINI_KEY'); if (!key) throw new Error('ai-off');
+  model = String(model || ''); if (AI_MODELS.indexOf(model) < 0) throw new Error('bad-model');
+  var body = JSON.parse(String(bodyJson || '{}')); if (String(bodyJson).length > 8000000) throw new Error('image too large');
+  var gc = body.generationConfig || {}, parts = [].concat.apply([], (body.contents || []).map(function (c) { return c.parts || []; }));
+  var kind = (gc.responseModalities || []).indexOf('IMAGE') >= 0 ? 'gen' : parts.some(function (x) { return x.inlineData || x.inline_data; }) ? 'img' : 'txt';
+  var c = CacheService.getScriptCache(), lk = 'air_' + kind + '_' + uid + '_' + Utilities.formatDate(new Date(), 'UTC', 'yyyyMMdd'), n = +(c.get(lk) || 0);
+  if (n >= AI_LIM[kind]) throw new Error('rate_limited');
+  var r = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', { method: 'post', contentType: 'application/json', headers: { 'x-goog-api-key': key }, payload: JSON.stringify({ contents: body.contents, generationConfig: gc }), muteHttpExceptions: true });
+  var code = r.getResponseCode(); if (code < 300) c.put(lk, String(n + 1), 21600);
+  return { s: code, b: r.getContentText() };
+}
 function tgSetKey(token, key) {
   var uid = auth_(token), owner = tgProp_('TG_OWNER'); if (owner && owner !== uid) throw new Error('not-owner');
-  key = String(key || '').trim(); if (!/^AIza[\w-]{30,}$/.test(key)) throw new Error('bad-key');
-  var r = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models?key=' + encodeURIComponent(key), { muteHttpExceptions: true });
+  key = String(key || '').trim().replace(/\s+/g, ''); if (!/^(AIza[\w-]{30,}|AQ\.[\w.-]{20,})$/.test(key)) throw new Error('bad-key');
+  var r = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models', { headers: { 'x-goog-api-key': key }, muteHttpExceptions: true });
   if (r.getResponseCode() >= 300) throw new Error('bad-key');
   PropertiesService.getScriptProperties().setProperty('GEMINI_KEY', key); return true;
 }
