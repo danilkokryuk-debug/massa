@@ -144,6 +144,7 @@ function tgPull(token) {
 
 /* ---------- обработка сообщений ---------- */
 function tgSeen_(id) { var c = CacheService.getScriptCache(), k = 'tgu_' + id; if (c.get(k)) return true; c.put(k, '1', 21600); return false; }
+function tgUserC_(chat) { var c = CacheService.getScriptCache(), k = 'tgus_' + chat, v = c.get(k); if (v) { try { return JSON.parse(v); } catch (e) {} } var u = tgUser_(chat); if (u) c.put(k, JSON.stringify(u), 600); return u; }
 function tgUser_(chat) { var sh = TGLINKS_(), row = findRow_(sh, 1, String(chat)); if (!row) return null; var v = sh.getRange(row, 1, 1, 5).getValues()[0]; var sum = {}; try { sum = JSON.parse(v[3] || '{}'); } catch (e) {} return { uid: String(v[1]), sum: sum, tok: String(v[4] || '') }; }
 function tgDayKey_(unix, tzMin) { var d = new Date(unix * 1000 + (tzMin || 120) * 60000); return Utilities.formatDate(d, 'UTC', 'yyyy-MM-dd'); }
 var TG_HELP = 'Пиши как другу — я разберу и запишу в MASSA:\n• «съел гречку с курицей 300 г»\n• «жим 70 на 6, 3 подхода»\n• «вес 76,4»\n• «выпил 2 стакана воды»\n• «8500 шагов»\n• «выпил гейнер»\n📸 Фото еды — посчитаю калории\n💪 Фото себя — сохраню как фото прогресса\n😴 «спал 7 часов», 📏 «талия 78»\n\n/today — итоги дня\nКнопка «MASSA» внизу — открыть приложение';
@@ -295,7 +296,10 @@ function tgJson_(s) { return JSON.parse(String(s).replace(/^```(json)?|```$/g, '
 function TGGEO_() { return sheet_('TgGeo', ['key', 'uid', 'day', 'json', 'updated']); }
 function tgDist_(a, b) { var R = 6371000, r = Math.PI / 180, x = (b[1] - a[1]) / 1e5 * r * Math.cos((a[0] + b[0]) / 2e5 * r), y = (b[0] - a[0]) / 1e5 * r; return Math.sqrt(x * x + y * y) * R; }
 function tgLocation_(m, edited) {
-  var chat = m.chat.id, me = tgUser_(chat);
+  var chat = m.chat.id, cc = CacheService.getScriptCache(), tk = 'tglt_' + chat, tl = +(cc.get(tk) || 0), tnow = +(m.edit_date || m.date);
+  if (edited && tl && tnow - tl < 45) return;            // не чаще раза в 45 с — чтобы трансляция не забивала очередь
+  cc.put(tk, String(tnow), 21600);
+  var me = tgUserC_(chat);
   if (!me) { if (!edited) tgSend_(chat, 'Сначала подключи аккаунт: открой MASSA (кнопка ниже) → «✈️ Перейти в Telegram».', tgAppBtn_()); return; }
   var L = m.location, live = !!(L.live_period || edited);
   if (!live) { tgSend_(chat, '📍 Это разовая точка. Чтобы записывать маршрут весь день:\n📎 → Геопозиция → «Транслировать геопозицию» → на 8 часов (или «пока не выключу»).'); return; }
