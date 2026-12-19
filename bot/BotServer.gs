@@ -61,6 +61,12 @@ function tgSend_(chat, text, extra) {
   for (var k in (extra || {})) p[k] = extra[k];
   try { return tgApi_('sendMessage', p); } catch (e) { console.error(e); }
 }
+var TG_PROMO = 'https://danilkokryuk-debug.github.io/massa/promo.mp4';
+function tgPromo_(chat, caption, extra) {
+  var p = { chat_id: chat, video: TG_PROMO, caption: String(caption).slice(0, 1000), supports_streaming: true, width: 720, height: 1280, duration: 30 };
+  for (var k in (extra || {})) p[k] = extra[k];
+  try { return tgApi_('sendVideo', p); } catch (e) { console.error(e); return tgSend_(chat, caption, extra); }
+}
 function tgAppBtn_(label) { return { reply_markup: { inline_keyboard: [[{ text: label || '📱 Открыть MASSA', web_app: { url: TG_APP_URL } }]] } }; }
 
 /* ---------- настройка (делает владелец один раз из приложения) ---------- */
@@ -159,12 +165,12 @@ function tgHandle0_(u) {
     if (!uid) { var al = tgUser_(chat); tgSend_(chat, al ? '✅ Ты уже подключён — всё работает. Пиши мне еду, подходы, вес или шли фото.\n/today — итоги дня' : '⏳ Ссылка устарела. Открой MASSA (кнопка ниже) и нажми «✈️ Перейти в Telegram» ещё раз.', tgAppBtn_()); return; }
     c.remove('tgc_' + st[1]);
     withLock_(function () { var sh = TGLINKS_(); var r1 = findRow_(sh, 2, uid); if (r1) sh.deleteRow(r1); var r2 = findRow_(sh, 1, String(chat)); if (r2) sh.deleteRow(r2); sh.appendRow([String(chat), uid, new Date().toISOString(), '{}', utok]); });
-    tgSend_(chat, '✅ Аккаунт MASSA подключён! Привет' + (m.from && m.from.first_name ? ', ' + m.from.first_name : '') + ' 👋\n\n' + TG_HELP, tgAppBtn_());
+    tgPromo_(chat, '✅ Аккаунт MASSA подключён! Привет' + (m.from && m.from.first_name ? ', ' + m.from.first_name : '') + ' 👋\n\n' + TG_HELP, tgAppBtn_());
     return;
   }
   var me = tgUser_(chat);
   if (/^\/(start|help)/.test(txt) || !me) {
-    tgSend_(chat, me ? TG_HELP : '👋 Привет! Я бот MASSA — трекера набора массы.\n\nЧтобы я записывал еду, тренировки и вес в твой аккаунт:\n1. Открой MASSA (кнопка ниже) и войди\n2. Нажми «✈️ Перейти в Telegram» (на главной или в Настройках)\n\nПосле этого просто пиши мне «съел 3 яйца» или «жим 70 на 6».', tgAppBtn_());
+    (me ? tgSend_ : tgPromo_)(chat, me ? TG_HELP : '👋 Привет! Я бот MASSA — трекера набора массы.\n\nЧтобы я записывал еду, тренировки и вес в твой аккаунт:\n1. Открой MASSA (кнопка ниже) и войди\n2. Нажми «✈️ Перейти в Telegram» (на главной или в Настройках)\n\nПосле этого просто пиши мне «съел 3 яйца» или «жим 70 на 6».', tgAppBtn_());
     return;
   }
   if (!m.photo && txt.length < 80 && /(геолок|геопоз|локац|трансляц|маршрут|шаг|крок|км\b|прош[её]л|пройшов)/i.test(txt) && !/\d{3,}/.test(txt)) { var gs = tgGeoStatus_(me), rt = tgRouteText_(me); if (/^✅/.test(gs) && /маршрута нет/.test(rt)) rt = '🗺 Точки приходят — километры и шаги посчитаю, как только начнёшь двигаться.'; var ss = +(me.sum.steps || 0) && me.sum.date === tgDayKey_(Date.now() / 1000, me.sum.tz) ? '👣 В MASSA сегодня: ' + Math.round(me.sum.steps) + ' шагов\n' : ''; tgSend_(chat, ss + gs + '\n\n' + rt, tgAppBtn_('🗺 Маршрут в MASSA')); return; }
